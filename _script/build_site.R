@@ -41,28 +41,27 @@ if (!dopdf) {
 
 	ff <- list.files("build/html", patt='\\.html$', recursive=TRUE, full=TRUE)
 
-	ignore_errors <- "Error in read.table(f, header = TRUE): more columns than column names</span>"
-		
-	ignore_errors2 <- c("Error in eval(expr, envir, enclos): object &#39;Yi", "Error in quantile.default(d$score2): missing value", "Error: &#39;\\p&#39; is an unrecognized escape in c",
-    "Error in nrow(): argument &quot;x&quot; is missing", "Error in sumsquare(a = 1, d = 2): unused argument ",
-"Error in sumsquare(1:5): argument &quot;b&quot; is", "Error in f1(x, ...): unused argument (z = 5)</span", "Error in aggregate.data.frame(d[, c(&quot;v1&quot;")
+	# errors that are shown on purpose
+	ignore_errors <- c("object 'Yi' not found", "missing values and NaN's not allowed", "'\\p' is an unrecognized escape",
+		"argument \"x\" is missing, with no default", "argument \"b\" is missing, with no default",
+		"unused argument (d = 2)", "unused argument (z = 5)", "'by' must be a list", "more columns than column names")
 
-	
-	
 	txtin <-  'R.txt" rel="nofollow"> View page source</a>'
 	txtout <- 'R.txt" rel="nofollow"> <em>R</em> code</a>'
 	txt2 <- '.rst.txt" rel="nofollow"> View page source</a>$'
 
 	for (f in ff) {
 		x <- readLines(f, warn=FALSE)
-		e <- grep("## Error", x, value=TRUE)
-		e <- gsub("<span class=\"c1\">## ", "", e)
-		e <- gsub('<div class=\"highlight-default notranslate\"><div class=\"highlight\"><pre><span></span><span class=\"c1\">', "", e)
-	    e <- gsub('<div class=\"highlight-default notranslate\"><div class=\"highlight\"><pre><span></span>', "", e)
+		i <- grep("## Error", x)
+		# include the next line because that is where the message may be
+		e <- paste(x[i], x[i+1])
+		e <- gsub("<[^>]+>", "", e)
+		e <- gsub("&#39;", "'", gsub("&quot;", '"', e))
+		e <- gsub("## (! )?", "", e)
+		for (msg in ignore_errors) {
+			e <- e[!grepl(msg, e, fixed=TRUE)]
+		}
 		e <- substr(e, 1, 125)
-		e <- e[!(e %in% ignore_errors)]
-		e <- substr(e, 1, 50)
-		e <- e[!(e %in% ignore_errors2)]
 
 		if (length(e) > 0) {
 			print(f)

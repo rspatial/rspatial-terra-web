@@ -62,10 +62,10 @@ plot(ken, col="light gray")
 lines(aoi, col="red", lwd=2)
 ```
 
-Let's now find out what MODIS data are available for this area. We can search the data available from a NASA server.
+Let's now find out what MODIS data are available for this area. We can search the data available from a NASA server. We ask for version 6.1 ("061") of the data.
 
 ```{r getfilenames}
-mf <- luna::getNASA(product, start, end, aoi=aoi, download = FALSE)
+mf <- luna::getNASA(product, start, end, aoi=aoi, version="061", download=FALSE)
 mf
 ```
 
@@ -76,18 +76,19 @@ datadir <- file.path(dirname(tempdir()), "_modis")
 dir.create(datadir, showWarnings=FALSE)
 ```
 
-You also need to provide the username and password for your (free) EOSDIS account. If you do not have an account, you can sign up [here](https://urs.earthdata.nasa.gov/users/new). My passwords are stored in a file that I read below (sorry, I cannot show you the values).
+You also need to provide the username and password for your (free) EOSDIS account. If you do not have an account, you can sign up [here](https://urs.earthdata.nasa.gov/users/new). My passwords are stored in a file that I read below (sorry, I cannot show you the values). We use these to log in with `earthdataLogin`. You only need to do that once in an *R* session.
 
 ```{r pwd}
 up <- readRDS("../../../../pwds.rds")
 up <- up[up$service == "EOSDIS", ]
+auth <- luna::earthdataLogin(up$user, up$pwd, verbose=FALSE)
 ```
 
 Now we are ready to download the data.
 
 ```{r download}
-mf <- luna::getNASA(product, start, end, aoi=aoi, download=TRUE, overwrite=TRUE,
-                     path=datadir, username=up$user, password=up$pwd)
+mf <- luna::getNASA(product, start, end, aoi=aoi, version="061", download=TRUE,
+                     overwrite=TRUE, path=datadir, auth=auth)
 basename(mf)
 ```
 

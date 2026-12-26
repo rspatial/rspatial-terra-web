@@ -242,7 +242,7 @@ for (s in 1:length(spp)) {
 	p <- unique(pts[pts$SPECIES == spp[s], ])
 	# need at least three (unique) points for hull
 	if (nrow(p) > 2) {
-		h <- convHull(p)
+		h <- hull(p, type="convex")
 		if (geomtype(h) == "polygons") {
   		hull[[s]] <- h
 		}

@@ -42,10 +42,10 @@ mf <- file.path(datadir, "MOD09A1.A2009361.h21v08.061.2021149144347.hdf")
 r <- rast(mf)
 ```
 
-Generate the quality mask. We will use band 12 `sur_refl_state_500m` that has the quality data.
+Generate the quality mask. We will use layer `sur_refl_state_500m` that has the quality data. We use the name of the layer, not its number, because the order of the layers can vary.
 
 ```{r qc1}
-qc <- r[[12]]
+qc <- r[["sur_refl_state_500m"]]
 
 plot(qc, main = "Quality")
 ```
