@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This handout accompanies Chapter 9 in [O'Sullivan and Unwin (2010)](http://www.wiley.com/WileyCDA/WileyTitle/productCd-0470288574.html). 
+This handout accompanies Chapter 9 in [O'Sullivan and Unwin (2010)](https://www.wiley.com/en-us/Geographic+Information+Analysis%2C+2nd+Edition-p-9780470288573). 
 
 Here is how you can set up and use the continuous function on page 246. 
 
@@ -11,7 +11,7 @@ z <- function(x, y) { -12 * x^3 + 10 * x^2 * y - 14 * x * y^2 + 25 * y^3 + 50 }
 z(.5, 0.8)
 ```
 
-Function `zf` adds some complexity to make it usable in the 'interpolate' function below.
+Function `zf` adds some complexity to make it usable in the `interpolate` function below.
 ```{r}
 zf <- function(model, xy) {
    x <- xy[,1]
@@ -20,7 +20,7 @@ zf <- function(model, xy) {
 }
 ```
 
-Now use it
+Now use it.
 
 ```{r fields5}
 library(terra)
@@ -31,7 +31,7 @@ names(z) <- 'z'
 vt <- persp(z, theta=30, phi=30, ticktype='detailed', expand=.8)
 ```
 
-Note that persp returned something _invisibly_ (it won't be printed when not captured as a  variable, `vt`, in this case), the 3D transformation matrix that we use later. This is not uncommon in `R`. For example `hist` and `barplot` have similar behaviour.
+Note that persp returned something _invisibly_ (it won't be printed when not captured as a variable; `vt` in this case): the 3D transformation matrix that we use later. This is not uncommon in `R`. For example `hist` and `barplot` have similar behaviour.
 
 ```{r fields6}
 pts <- as.data.frame(z, xy=TRUE)
@@ -49,7 +49,7 @@ plot3D(raster::raster(z), zfac=5)
 ```
 
 
-We will be working with temperature data for California. You can [download](/data/precipitation.csv) the climate data used in the examples. 
+We will be working with precipitation data for California. The data are available in the `rspat` package.
 
 ```{r fields10}
 library(rspat)

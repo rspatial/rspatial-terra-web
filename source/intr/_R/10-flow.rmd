@@ -1,18 +1,18 @@
 # Flow control
 
-Most programs have two general control-flow features: iteration and alternation. Iteration is done via "loops", alteration via "if-then-else" branches. 
+Most programs have two general control-flow features: iteration and alternation. Iteration is done via "loops", alternation via "if-then-else" branches. 
 
 ## Looping
 
 Loops are typically used to repeat the same code a number of times for a set of cases. For example, compute the average grade for each student.
 
-In *R* we avoid loops wherever we can, as they tend to be slower than 'vectorized' computation. We also generally prefer functions like `apply` (see the previous chapter), as this is more concise. At first code using for-loops may seem easier to read, but after using *R* for a while, the reverse is true is most cases. Nevertheless, there are cases where loops are much easier to write and clearer to read than using vectorized approaches.
+In *R* we avoid loops wherever we can, as they tend to be slower than 'vectorized' computation. We also generally prefer functions like `apply` (see the previous chapter), as this is more concise. At first code using for-loops may seem easier to read, but after using *R* for a while, the reverse is true in most cases. Nevertheless, there are cases where loops are much easier to write and clearer to read than using vectorized approaches.
 
 There are two types of loops: 'for-loops' and 'while-loops'. A 'for-loop' repeats the same code a predefined number of times. A 'while-loop' continues until a certain condition has been met (and is therefore prone to the dreaded "infinite loop" that never finishes!) 
 
 ### for-loops
 
-Here is a basic *for-loop* that does not do anything useful. The trick is that in the parenthesis after `for`, you define a sequence of values. This sets the number of repetitions (the length of the sequence) and potentially provides a value that changes what is done in each loop.
+Here is a basic *for-loop* that does not do anything useful. The trick is that in the parentheses after `for`, you define a sequence of values. This sets the number of repetitions (the length of the sequence) and potentially provides a value that changes what is done in each loop.
 
 Note that the braces `{ }` are used to open and close a 'block' of code. 
 
@@ -54,8 +54,8 @@ b <- 6:1
 # initialization of output variables
 res <- vector(length=length(a))
 
-# i goes from 1 to 6 (the length of b)
-for (i in 1:length(b)) {
+# i goes from 1 to 6 (the length of a)
+for (i in 1:length(a)) {
   s <- s + a[i]
   res[i] <- a[i] * b[i]
 }
@@ -124,16 +124,16 @@ while(TRUE) {
 
 Branching is an important mechanism in computer programs. A branch allows you to execute some code if certain conditions are met, and do something else in other cases. This is illustrated below. Note that the braces `{ }` are used to open and close a 'block' of code. 
 
-We have two variables, x and y
+We have two variables, `x` and `y`.
 
 ```{r}
 x <- 5
 y <- 10
 ```
 
-We want to change y, depending on the value of x. 
+We want to change `y`, depending on the value of `x`. 
 
-We need to branch our *R* code using one or more conditional statements (`if`, `then`, `else`) and some boolean logic (a statement that can evaluate to `TRUE` or `FALSE`.
+We need to branch our *R* code using one or more conditional statements (`if`, `else if`, `else`) and some boolean logic (a statement that can evaluate to `TRUE` or `FALSE`).
 
 
 ```{r}
@@ -143,14 +143,14 @@ if (x == 5) {
 y
 ```
 
-We tested for one condition, `x==5`. If this condition evaluated to `TRUE`, the code within the block, `{ y <- 15 }` is executed. If it evaluates to `FALSE`, the code within the block is ignored. Note that the expression within the parenthesis `if()`, or `else()` should always evaluate to a single value of either `TRUE` or `FALSE` (not to `NA` or to multiple values).
+We tested for one condition, `x==5`. If this condition evaluates to `TRUE`, the code within the block, `{ y <- 15 }` is executed. If it evaluates to `FALSE`, the code within the block is ignored. Note that the expression within the parentheses of `if ()` or `else if ()` should always evaluate to a single value of either `TRUE` or `FALSE` (not to `NA` or to multiple values).
 
-Here is a more complex example, where we evaluate three cases. `x > 20` (x is larger than 20), `x >= 5 & x < 10` (x is in between 5 and 10, including 5, but not 10), and all other cases.
+Here is a more complex example, where we evaluate three cases. `x > 20` (`x` is larger than 20), `x >= 5 & x < 10` (`x` is in between 5 and 10, including 5, but not 10), and all other cases.
 
 ```{r}
 if (x > 20) {
 	y <- y + 2
-} else if (x > 5 & x < 10) {
+} else if (x >= 5 & x < 10) {
 	y <- y - 1
 } else {
 	y <- x

@@ -2,14 +2,14 @@
 
 ## Alberta Rainfall
 
-Recreating Figures 10.2, 10.13 & 10.14 in [O'Sullivan and Unwin (2010)](http://www.wiley.com/WileyCDA/WileyTitle/productCd-0470288574.html). 
+Recreating Figures 10.2, 10.13 and 10.14 in [O'Sullivan and Unwin (2010)](https://www.wiley.com/en-us/Geographic+Information+Analysis%2C+2nd+Edition-p-9780470288573). 
 
-We need the `rspat` packge to get the data we will use.
+We need the `rspat` package to get the data we will use.
 ```{r, krig0}
 if (!require("rspat")) remotes::install_github('rspatial/rspat')
 ```
 
-Figure 10.2
+Figure 10.2.
 ```{r, krig1}
 library(rspat)
 a <- spat_data('alberta')
@@ -29,7 +29,7 @@ z <- matrix(z, 61, 61)
 contour(x, y, z, add=TRUE, labcex=1.25)
 ```
 
-On to distances. First get a distance matrix for locations
+On to distances. First get a distance matrix for the locations.
 ```{r}
 library(terra)
 m <- as.matrix(a[, c("x", "y")])
@@ -40,14 +40,14 @@ dp[1:5, 1:5]
 diag(dp) <- NA
 ```
 
-Now the distance matrix for the values observated at the locations. 'dist' makes a symmetrical distance matrix that includes each pair only once. The distance function used above returns the distance between each pair twice. To illustrate this:
+Now the distance matrix for the values observed at the locations. `dist` makes a symmetrical distance matrix that includes each pair only once. The matrix `dp` that we made above has the distance between each pair twice. To illustrate this:
 
 ```{r}
 dist(a$z[1:3])
 dz <- dist(a$z)
 ```
 
-We can transform matrix dp to a distance matrix like this
+We can transform matrix `dp` to a `dist` object like this.
 ```{r}
 dp <- as.dist(dp)
 ```
@@ -80,5 +80,5 @@ axis(1, at=seq(0,80,10))
 axis(2, las=1)
 ```
 
-Now continue with the [interpolation chapter](/terra/analysis/4-interpolation.html) of the "Spatial Data Analysis" section.
+Now continue with the [interpolation chapter](../analysis/4-interpolation.html) of the "Spatial Data Analysis" section.
 

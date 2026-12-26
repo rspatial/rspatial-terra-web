@@ -3,11 +3,11 @@
 
 ## Introduction
 
-Almost any geographic variable of interest has [spatial autocorrelation](/analysis/3-spauto.html). That can be a problem in statistical tests, but it is a very useful feature when we want to predict values at locations where no measurements have been made; as we can generally safely assume that values at nearby locations will be similar. There are several spatial interpolation techniques. We show some of them in this chapter.
+Almost any geographic variable of interest has [spatial autocorrelation](3-spauto.html). That can be a problem in statistical tests, but it is a very useful feature when we want to predict values at locations where no measurements have been made; as we can generally safely assume that values at nearby locations will be similar. There are several spatial interpolation techniques. We show some of them in this chapter.
 
-## Temperature in California 
+## Precipitation in California 
 
-We will be working with temperature data for California, USA. If have not yet done so, first install the `rspat` package to get the data. You may need to install the `remotes` package first.
+We will be working with precipitation data for California, USA. If you have not yet done so, first install the `rspat` package to get the data. You may need to install the `remotes` package first.
 
 ```{r fields00}
 if (!require("rspat")) remotes::install_github('rspatial/rspat')
@@ -21,7 +21,7 @@ d <- spat_data('precipitation')
 head(d)
 ```
 
-Compute annual precipitation
+Compute annual precipitation.
 
 ```{r fields1}
 mnts <- toupper(month.abb)
@@ -54,7 +54,7 @@ cata <- project(CA, TA)
 ```
 
 
-### 9.2 NULL model 
+### NULL model 
 
 We are going to interpolate (estimate for unsampled locations) the precipitation values. The simplest way would be to take the mean of all observations. We can consider that a "Null-model" that we can compare other approaches to. We'll use the Root Mean Square Error (RMSE) as evaluation statistic. 
 
@@ -72,7 +72,7 @@ null
 
 So `r round(null)` is our target. Can we do better (have a smaller RMSE)?
 
-### proximity polygons
+### Proximity polygons
 
 Proximity polygons can be used to interpolate categorical variables. Another term for this is "nearest neighbour" interpolation.
 
@@ -126,7 +126,7 @@ __Question 1__: *Describe what each step in the code chunk above does (that is, 
 __Question 2__: *How does the proximity-polygon approach compare to the NULL model?*
 
 
-__Question 3__: *You would not typically use proximty polygons for rainfall data. For what kind of data might you use them?*
+__Question 3__: *You would not typically use proximity polygons for rainfall data. For what kind of data might you use them?*
 
 
 
@@ -134,7 +134,7 @@ __Question 3__: *You would not typically use proximty polygons for rainfall data
 
 Here we do nearest neighbour interpolation considering multiple (5) neighbours. 
 
-We can use the `gstat` package for this. First we fit a model. `~1` means "intercept only". In the case of spatial data, that would be only 'x' and 'y' coordinates are used. We set the maximum number of points to 5, and the "inverse distance power" `idp` to zero, such that all five neighbors are equally weighted 
+We can use the `gstat` package for this. First we fit a model. `~1` means "intercept only". In the case of spatial data, that means that only the 'x' and 'y' coordinates are used. We set the maximum number of points to 5, and the "inverse distance power" `idp` to zero, such that all five neighbors are equally weighted.
 
 
 ```{r nneigh}
@@ -166,7 +166,7 @@ mean(rmsenn)
 
 ### Inverse distance weighted
 
-A more commonly used method is "inverse distance weighted" interpolation. The only difference with the nearest neighbour approach is that points that are further away get less weight in predicting a value a location.
+A more commonly used method is "inverse distance weighted" interpolation. The only difference with the nearest neighbour approach is that points that are further away get less weight in predicting a value at a location.
 
 ```{r fields70}
 library(gstat)
@@ -179,7 +179,7 @@ plot(idwr, 1)
 __Question 4__: *IDW generated rasters tend to have a noticeable artefact. What is that and what causes that?*
 
 
-Cross-validate again. We can use `predict` for the locations of the test points
+Cross-validate again. We can use `predict` for the locations of the test points.
 
 ```{r}
 rmse <- rep(NA, 5)
@@ -196,7 +196,7 @@ mean(rmse)
 ```
 
 
-__Question 5__: *Inspect the arguments used for and make a map of the IDW model below. What other name could you give to this method (IDW with these parameters)? Why? Illustrate with a map*
+__Question 5__: *Inspect the arguments used for the IDW model below, and make a map with it. What other name could you give to this method (IDW with these parameters)? Why?*
 
 ```{r}
 gs2 <- gstat(formula=prec~1, locations=~x+y, data=d, nmax=1, set=list(idp=1))
@@ -204,15 +204,15 @@ gs2 <- gstat(formula=prec~1, locations=~x+y, data=d, nmax=1, set=list(idp=1))
 
 
 
-## Calfornia Air Pollution data
+## California Air Pollution data
 
-We use California Air Pollution data to illustrate geostatistcal (Kriging) interpolation.
+We use California Air Pollution data to illustrate geostatistical (Kriging) interpolation.
 
 ### Data preparation
 
-We use the airqual dataset to interpolate ozone levels for California (averages for 1980-2009). Use the variable `OZDLYAV` (unit is parts per billion). [Original data source]( http://www.arb.ca.gov/aqd/aqdcd/aqdcddld.htm).
+We use the `airqual` dataset to interpolate ozone levels for California (averages for 1980-2009). Use the variable `OZDLYAV` (the unit is parts per million). The data are from the [California Air Resources Board](https://ww2.arb.ca.gov/node/3321).
 
-Read the data file. To get easier numbers to read, I multiply OZDLYAV with 1000
+Read the data file. To get easier numbers to read, I multiply `OZDLYAV` with 1000, so that the unit becomes parts per billion.
 
 ```{r aqual}
 x <- rspat::spat_data("airqual")
@@ -220,14 +220,14 @@ x$OZDLYAV <- x$OZDLYAV * 1000
 x <- vect(x, c("LONGITUDE", "LATITUDE"), crs="+proj=longlat +datum=WGS84")
 ```
 
-Create a SpatVector and transform to Teale Albers. Note the `units=km`, which was needed to fit the variogram.
+Transform to Teale Albers. Note the `units=km`, which was needed to fit the variogram.
 
 ```{r}
 TAkm <- "+proj=aea +lat_1=34 +lat_2=40.5 +lat_0=0 +lon_0=-120 +x_0=0 +y_0=-4000000 +datum=WGS84 +units=km"
 aq <- project(x, TAkm)
 ```   
 
-Create an template SpatRaster to interpolate to. 
+Create a template SpatRaster to interpolate to. 
 
 ```{r}
 ca <- project(CA, TAkm)
@@ -238,7 +238,7 @@ res(r) <- 10  # 10 km if your CRS's units are in km
 
 ### Fit a variogram
 
-Use gstat to create an emperical variogram 'v'
+Use gstat to create an empirical variogram `v`
 ```{r krig20}
 p <- data.frame(geom(aq)[, c("x", "y")], as.data.frame(aq))
 gs <- gstat(formula=OZDLYAV~1, locations=~x+y, data=p)
@@ -257,7 +257,7 @@ points(v[,2:3], pch=20, col='red')
 ```
 
 
-Try a different type (spherical in stead of exponential)
+Try a different type (spherical instead of exponential)
 ```{r krig24}
 fvs <- fit.variogram(v, vgm(85, "Sph", 75, 20))
 fvs
@@ -340,7 +340,7 @@ plot(tps)
 
 ### Cross-validation 
 
-Cross-validate the three methods (IDW, Ordinary kriging, TPS) and add RMSE weighted ensemble model.
+Cross-validate the three methods (IDW, Ordinary kriging, TPS) and add an ensemble model. In the ensemble, the predictions are weighted by the inverse of the RMSE, such that better models get more weight. (To keep things simple, we use the test data to compute the weights; that makes the ensemble look a bit better than it really is).
 
 ```{r}
 k <- sample(5, nrow(p), replace=TRUE)
@@ -348,8 +348,8 @@ k <- sample(5, nrow(p), replace=TRUE)
 ensrmse <- tpsrmse <- krigrmse <- idwrmse <- rep(NA, 5)
 
 for (i in 1:5) {
-  test <- p[k!=i,]
-  train <- p[k==i,]
+  test <- p[k==i,]
+  train <- p[k!=i,]
   m <- gstat(formula=OZDLYAV~1, locations=~x+y, data=train, nmax=opt$par[1], set=list(idp=opt$par[2]))
   p1 <- predict(m, newdata=test, debug.level=0)$var1.pred
   idwrmse[i] <-  RMSE(test$OZDLYAV, p1)
@@ -362,7 +362,7 @@ for (i in 1:5) {
   p3 <- predict(m, test[,c("x", "y")])
   tpsrmse[i] <-  RMSE(test$OZDLYAV, p3)
   
-  w <- c(idwrmse[i], krigrmse[i], tpsrmse[i])
+  w <- 1 / c(idwrmse[i], krigrmse[i], tpsrmse[i])
   weights <- w / sum(w)
   ensemble <- p1 * weights[1] + p2 * weights[2] + p3 * weights[3]
   ensrmse[i] <-  RMSE(test$OZDLYAV, ensemble)
@@ -371,7 +371,7 @@ for (i in 1:5) {
 rmi <- mean(idwrmse)
 rmk <- mean(krigrmse)
 rmt <- mean(tpsrmse)
-rms <- c(rmi, rmt, rmk)
+rms <- c(IDW=rmi, OK=rmk, TPS=rmt)
 rms
 rme <- mean(ensrmse)
 rme
@@ -380,13 +380,14 @@ rme
 __Question 6__: *Which method performed best?*
 
 
-We can use the RMSE values to make a weighted ensemble. I use the normalized difference between a model's RMSE and the NULL model as weights.
+We can use the RMSE values to make a weighted ensemble. Here I use the normalized difference between a model's RMSE and that of the NULL model as weights. Note that the weights must be in the same order as the layers.
 
 ```{r krig40}
-nullrmse <- RMSE(test$OZDLYAV, mean(test$OZDLYAV))
+nullrmse <- RMSE(p$OZDLYAV, mean(p$OZDLYAV))
 w <- nullrmse - rms
 # normalize weights to sum to 1
-weights <- ( w / sum(w) )
+weights <- w / sum(w)
+weights
 # check 
 sum(weights)
 s <- c(idw[[1]], ok[[1]], tps)
@@ -401,7 +402,7 @@ plot(s)
 ```
 
 
-__Question 7__: *Show where the largest difference exist between IDW and OK.*
+__Question 7__: *Show where the largest differences exist between IDW and OK.*
 
 
 __Question 8__: *Show the 95% confidence interval of the OK prediction.*

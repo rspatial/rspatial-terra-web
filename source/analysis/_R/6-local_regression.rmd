@@ -1,9 +1,9 @@
 # Local regression
 
 
-Regression models are typically "global". That is, all date are used simultaneously to fit a single model. In some cases it can make sense to fit more flexible "local" models. Such models exist in a general regression framework (e.g. generalized additive models), where "local" refers to the values of the predictor values. In a spatial context local refers to location. Rather than fitting a single regression model, it is possible to fit several models, one for each location (out of possibly very many) locations. This technique is sometimes called "geographically weighted regression" (GWR). GWR is a data exploration technique that allows to understand changes in importance of different variables over space (which may indicate that the model used is mis-specified and can be improved). 
+Regression models are typically "global". That is, all data are used simultaneously to fit a single model. In some cases it can make sense to fit more flexible "local" models. Such models exist in a general regression framework (e.g. generalized additive models), where "local" refers to the values of the predictor variables. In a spatial context "local" refers to location. Rather than fitting a single regression model, it is possible to fit several models, one for each location (out of possibly very many locations). This technique is sometimes called "geographically weighted regression" (GWR). GWR is a data exploration technique that allows you to understand changes in importance of different variables over space (which may indicate that the model used is mis-specified and can be improved). 
 
-There are two examples here. One short example with California precipitation data, and than a more elaborate example with house price data.
+There are two examples here. One short example with California precipitation data, and then a more elaborate example with house price data.
 
 
 ## California precipitation
@@ -21,18 +21,18 @@ plot(counties)
 points(p[,c("LONG", "LAT")], col="red", pch=20)
 ```
 
-Compute annual average precipitation
+Compute average annual precipitation.
 ```{r, loca11}
 p$pan <- rowSums(p[,6:17])
 ```
 
-Global regression model
+Global regression model.
 ```{r, loca12}
 m <- lm(pan ~ ALT, data=p)
 m
 ```
 
-Create a `SpatVector` objects with a planar crs.
+Create `SpatVector` objects with a planar CRS.
 
 ```{r, loca13}
 alb <- "+proj=aea +lat_1=34 +lat_2=40.5 +lat_0=0 +lon_0=-120 +x_0=0 +y_0=-4000000 +datum=WGS84 +units=m"
@@ -42,9 +42,9 @@ ctst <- project(counties, alb)
 ```
 
 
-Get the optimal bandwidth
+Get the optimal bandwidth.
 ```{r, loca14}
-library( spgwr )
+library(spgwr)
 bw <- gwr.sel(pan ~ ALT, data=as.data.frame(spt), coords=geom(spt)[,c("x", "y")])
 bw
 ``` 
@@ -56,13 +56,13 @@ r <- rasterize(ctst, r)
 newpts <- as.points(r)
 ```
 
-Run the `gwr` function
+Run the `gwr` function.
 ```{r, loca17}
 g <- gwr(pan ~ ALT, data=as.data.frame(spt), coords=geom(spt)[,c("x", "y")], bandwidth=bw, fit.points=geom(newpts)[,c("x", "y")])
 g
 ```
 
-Link the results back to the raster
+Link the results back to the raster.
 ```{r, loca18, fig.width=9}
 slope <- intercept <- r
 slope[!is.na(slope)] <- g$SDF$ALT 
@@ -75,7 +75,7 @@ plot(s)
 
 ## California House Price Data
 
-We will use house prices data from the 1990 census, taken from "Pace, R.K. and R. Barry, 1997. Sparse Spatial Autoregressions. Statistics and Probability Letters 33: 291-297."
+We will use house price data from the 1990 census, taken from "Pace, R.K. and R. Barry, 1997. Sparse Spatial Autoregressions. Statistics and Probability Letters 33: 291-297."
 
 
 ```{r}
@@ -84,17 +84,17 @@ dim(houses)
 head(houses)
 ```
 
-Each record represents a census "blockgroup". The longitude and latitude of the centroids of each block group are available. We can use that to make a map and we can also use these to link the data to other spatial data. For example to get county-membership of each block group. To do that, let's first turn this into a SpatialPointsDataFrame to find out to which county each point belongs.
+Each record represents a census "block group". The longitude and latitude of the centroids of each block group are available. We can use that to make a map and we can also use these to link the data to other spatial data. For example, to find out to which county each block group belongs. To do that, let's first turn this into a `SpatVector`.
 
 ```{r}
-hvect <- vect(houses, c("longitude", "latitude"))
+hvect <- vect(houses, c("longitude", "latitude"), crs="+proj=longlat")
 ```
 
 ```{r, gwr1}
 plot(hvect, cex=0.5, pch=1, axes=TRUE)
 ```
 
-Now get the county boundaries and assign CRS of the houses data matches that of the counties (because they are both in longitude/latitude!).
+Assign the CRS of the counties to the houses data, such that they match. We can do that because they are both in longitude/latitude.
 
 ```{r}
 crs(hvect) <- crs(counties)
@@ -121,14 +121,14 @@ totpop <- tapply(hd$population, hd$NAME, sum)
 totpop
 ```
 
-Income is harder because we have the median household income by blockgroup. But it can be approximated by first computing total income by blockgroup, summing that, and dividing that by the total number of households.
+Income is harder because we have the median household income by block group. But it can be approximated by first computing total income by block group, summing that, and dividing that by the total number of households.
 
 ```{r}
 # total income
 hd$suminc <- hd$income * hd$households
 # now use aggregate (similar to tapply)
 csum <- aggregate(hd[, c('suminc', 'households')], list(hd$NAME), sum)
-# divide total income by number of housefholds
+# divide total income by number of households
 csum$income <- 10000 * csum$suminc / csum$households
 # sort
 csum <- csum[order(csum$income), ]
@@ -139,7 +139,7 @@ tail(csum)
 
 ## Regression
 
-Before we make a regression model, let's first add some new variables that we might use, and then see if we can build a regression model with house price as dependent variable. The authors of the paper used a lot of log tranforms, so you can also try that.
+Before we make a regression model, let's first add some new variables that we might use, and then see if we can build a regression model with house price as dependent variable. The authors of the paper used a lot of log transforms, so you can also try that.
 
 
 ```{r}
@@ -152,24 +152,24 @@ Ordinary least squares regression:
 
 ```{r}
 # OLS
-m <- glm( houseValue ~ income + houseAge + roomhead + bedroomhead + population, data=hd)
+m <- glm(houseValue ~ income + houseAge + roomhead + bedroomhead + population, data=hd)
 summary(m)
 coefficients(m)
 ```
 
-## Geographicaly Weighted Regression
+## Geographically Weighted Regression
 
 ### By county
 
 Of course we could make the model more complex, with e.g. squared income, and interactions.
-But let's see if we can do Geographically Weighted regression. One approach could be to use counties.
+But let's see if we can do Geographically Weighted Regression. One approach could be to use counties.
 
-First I remove records that were outside the county boundaries
+First I remove records that were outside the county boundaries.
 ```{r}
- hd2 <- hd[!is.na(hd$NAME), ]
+hd2 <- hd[!is.na(hd$NAME), ]
 ```
 
-Then I write a function to get what I want from the regression (the coefficients in this case)
+Then I write a function to get what I want from the regression (the coefficients in this case).
 
 ```{r}
 regfun <- function(x)  {
@@ -179,7 +179,7 @@ regfun <- function(x)  {
 }
 ```
 
-And now run this for all counties using sapply:
+And now run this for all counties using `sapply`:
 ```{r}
 countynames <- unique(hd2$NAME)
 res <- sapply(countynames, regfun)
@@ -191,19 +191,21 @@ Plot of a single coefficient
 dotchart(sort(res["income", ]), cex=0.65)
 ```
 
-There clearly is variation in the coefficient ($beta$) for income. How does this look on a map?
+There clearly is variation in the coefficient ($\beta$) for income. How does this look on a map?
 
-First make a data.frame of the results
+First make a data.frame of the results.
 ```{r}
 resdf <- data.frame(NAME=colnames(res), t(res))
 head(resdf)
 ```
 
-Fix the counties object. There are too many counties because of the presence of islands. I first aggregate ('dissolve' in GIS-speak') the counties such that a single county becomes a single (multi-)polygon.
+Fix the counties object. There are too many counties because of the presence of islands. I first aggregate ('dissolve' in GIS-speak) the counties such that a single county becomes a single (multi-)polygon.
 
 ```{r}
 dim(counties)
 dcounties <- aggregate(counties[, "NAME"], "NAME")
+# only keep the county name
+dcounties <- dcounties[, "NAME"]
 dim(dcounties)
 ```
 
@@ -222,7 +224,7 @@ cnres2 <- cnres
 
 # scale all variables, except the first one (county name)
 values(cnres2) <- as.data.frame(scale(as.data.frame(cnres)[,-1]))
-plot(cnres2, names(cnres2)[1:6], plg=list(x="topright"), mar=c(1,1,1,1))
+plot(cnres2, names(cnres2)[1:6], plg=list(x="topright"), mar=c(1,1,2,1))
 ```
 
 
@@ -245,7 +247,7 @@ TA <- "+proj=aea +lat_1=34 +lat_2=40.5 +lat_0=0 +lon_0=-120 +x_0=0 +y_0=-4000000
 countiesTA <- project(counties, TA)
 ```
 
-Create a SpatRaster using the extent of the counties, and setting an arbitrary resolution of 50 by 50 km cells
+Create a SpatRaster using the extent of the counties, and setting an arbitrary resolution of 50 by 50 km cells.
 ```{r}
 r <- rast(countiesTA)
 res(r) <- 50000
@@ -258,7 +260,7 @@ xy <- xyFromCell(r, 1:ncell(r))
 
 For each cell, we need to select a number of observations, let's say within 50 km of the center of each cell (thus the data that are used in different cells overlap). And let's require at least 50 observations to do a regression.
 
-First transform the houses data to Teale-Albers
+First transform the houses data to Teale Albers.
 ```{r}
 housesTA <- project(hvect, TA)
 crds <- geom(housesTA)[, c("x", "y")]
@@ -272,7 +274,7 @@ regfun2 <- function(d)  {
 }
 ```
 
-Run the model for al cells if there are at least 50 observations within a radius of 50 km.
+Run the model for all cells if there are at least 50 observations within a radius of 50 km.
 ```{r}
 res <- list()
 for (i in 1:nrow(xy)) {
@@ -296,7 +298,7 @@ Use these values in a SpatRaster
 ```{r, gwr20}
 rinc <- setValues(r, inc)
 plot(rinc)
-plot(countiesTA, add=T)
+lines(countiesTA)
 autocor(rinc)
 ```
 
@@ -307,16 +309,16 @@ __Question 1__: *Can you comment on weaknesses (and perhaps strengths) of the ap
 
 ## spgwr package
 
-Now use the spgwr package (and the the `gwr` function) to fit the model. You can do this with all data, as long as you supply and argument `fit.points` (to avoid estimating a model for each observation point. You can use a raster similar to the one I used above (perhaps disaggregate with a factor 2 first).
+Now use the spgwr package (and the `gwr` function) to fit the model. You can do this with all data, as long as you supply an argument `fit.points` (to avoid estimating a model for each observation point). You can use a raster similar to the one I used above (perhaps with a higher resolution).
 
 This is how you can get the points to use:
 
-Create a SpatRaster with the correct extent
+Create a SpatRaster with the correct extent.
 ```{r}
 r <- rast(countiesTA)
 ```
 
-Set to a desired resolution. I choose 25 km
+Set to a desired resolution. I choose 25 km.
 ```{r}
 res(r) <- 25000
 ```
@@ -334,7 +336,7 @@ fitpoints <- crds(ca)
 ```
 
 
-Now specify the model
+Now specify the model.
 
 ```
 gwr.model <- ______ 

@@ -1,6 +1,6 @@
 # Creating SpatRaster objects
 
-A `SpatRaster` can easily be created from scratch using the function `rast`. The default settings will create a global raster data structure with a longitude/latitude coordinate reference system and 1 by 1 degree cells. You can change these settings by providing additional arguments such as **xmin**, **nrow**, **ncol**, and/or **crs**, to the function. You can also change these parameters after creating the object. If you set the projection, this is only to properly define it, not to change it. To transform a `SpatRaster` to another coordinate reference system (projection) you can use the function `warp`. 
+A `SpatRaster` can easily be created from scratch using the function `rast`. The default settings will create a global raster data structure with a longitude/latitude coordinate reference system and 1 by 1 degree cells. You can change these settings by providing additional arguments such as **xmin**, **nrow**, **ncol**, and/or **crs**, to the function. You can also change these parameters after creating the object. If you set the projection, this is only to properly define it, not to change it. To transform a `SpatRaster` to another coordinate reference system (projection) you can use the function `project`. 
 
 Here is an example of creating and changing a `SpatRaster` object 'r' from scratch.
 
@@ -23,7 +23,7 @@ Change the spatial resolution of an existing object
 res(x) <- 100
 res(x)
 ncol(x)
-# change the numer of columns (affects resolution)
+# change the number of columns (affects resolution)
 ncol(x) <- 18
 ncol(x)
 res(x)
@@ -36,7 +36,7 @@ crs(x) <- "+proj=utm +zone=48 +datum=WGS84"
 x
 ```
 
-The object `x` created in the example above only consist of a "skeleton", that is, we have defined the number of rows and columns, and where the raster is located in geographic space, but there are no cell-values associated with it. Setting and accessing values is illustrated below.
+The object `x` created in the example above only consists of a "skeleton", that is, we have defined the number of rows and columns, and where the raster is located in geographic space, but there are no cell-values associated with it. Setting and accessing values is illustrated below.
 
 ```{r  raster-1b, fig=TRUE , fig.height=3.5, fig.width=7}
 r <- rast(ncol=10, nrow=10)
@@ -78,13 +78,13 @@ dim(r)
 xmax(r)
 ```
 
-The function `terra` also allows you to create a `SpatRaster` from another object, including another `SpatRaster`, or `SpatRaster` objects from the "terra" package.
+The function `rast` also allows you to create a `SpatRaster` from another object, including another `SpatRaster`, or `Raster*` objects from the (older) "raster" package.
 
-It is more common, however, to create a `SpatRaster` object from a file. The terra package can use raster files in several formats, including some 'natively' supported formats and other formats via the `rgdal` package. Supported formats for reading include GeoTIFF, ESRI, ENVI, and ERDAS. Most formats supported for reading can also be written to. 
+It is more common, however, to create a `SpatRaster` object from a file. The terra package can use raster files in several formats, via the GDAL library. Supported formats for reading include GeoTIFF, NetCDF, ESRI, ENVI, and ERDAS. Many formats supported for reading can also be used for writing. 
 
 ```{r  raster-2a, fig=TRUE , echo=TRUE}
 # get the name of an example file installed with the package
-# do not use this construction of your own files
+# do not use this construction for your own files
 filename <- system.file("ex/meuse.tif", package="terra")
 filename
 r <- rast(filename)
@@ -111,7 +111,7 @@ s
 nlyr(s)
 ```
 
-Create a multilayer SpatRaster  from file
+Create a multilayer SpatRaster from file
 
 ```{r  raster-2bbb}
 filename <- system.file("ex/logo.tif", package="terra")

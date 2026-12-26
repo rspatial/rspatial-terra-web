@@ -8,7 +8,7 @@ The `terra` package has functions for creating, reading, manipulating, and writi
 
 ## SpatRaster
 
-A `SpatRaster` represents multi-layer (multi-variable) raster data. A SpatRaster always stores a number of fundamental parameters decribing its geometry. These include the number of columns and rows, the spatial extent, and the Coordinate Reference System. In addition, a `SpatRaster` can store information about the file in which the raster cell values are stored. Or, if there is no such a file, a `SpatRaster` can hold the cell values in memory.
+A `SpatRaster` represents multi-layer (multi-variable) raster data. A SpatRaster always stores a number of fundamental parameters describing its geometry. These include the number of columns and rows, the spatial extent, and the Coordinate Reference System. In addition, a `SpatRaster` can store information about the file in which the raster cell values are stored. Or, if there is no such file, a `SpatRaster` can hold the cell values in memory.
 
 Here I create a `SpatRaster` from scratch. But note that in most cases where real data is analyzed, these objects are created from a file.
 
@@ -25,7 +25,7 @@ values(r) <- runif(ncell(r))
 r
 ```
 
-You could also assign cell numbers (in this case overwriting the previous values)
+You could also assign cell numbers (in this case overwriting the previous values).
 ```{r}
 values(r) <- 1:ncell(r)
 r
@@ -51,7 +51,7 @@ You can create a multi-layer object using the `c` method.
 
 ```{r, plot4-2, fig.height=6.8, fig.width=9}
 r2 <- r * r
-r3  <- sqrt(r)
+r3 <- sqrt(r)
 s <- c(r, r2, r3)
 s
 plot(s)

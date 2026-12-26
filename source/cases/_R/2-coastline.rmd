@@ -1,8 +1,8 @@
 # 2. The length of a coastline
 
-*How Long Is the Coast of Britain? Statistical Self-Similarity and Fractional Dimension* is the title of a [famous paper](https://classes.soe.ucsc.edu/ams214/Winter09/foundingpapers/Mandelbrot1967.pdf) by [Benoît Mandelbrot](https://en.wikipedia.org/wiki/Benoit_Mandelbrot). Mandelbrot uses data from a paper by [Lewis Fry Richardson](https://en.wikipedia.org/wiki/Lewis_Fry_Richardson) who showed that the length of a coastline changes with scale, or, more precisely, with the length (resolution) of the measuring stick (ruler) used. Mandelbrot discusses the fractal dimension *D* of such lines. *D* is 1 for a straight line, and higher for more wrinkled shapes. For the west coast of Britain, Mandelbrot reports that *D*=1.25. Here I show how to measure the length of a coast line with rulers of different length and how to compute a fractal dimension. 
+*How Long Is the Coast of Britain? Statistical Self-Similarity and Fractional Dimension* is the title of a [famous paper](https://doi.org/10.1126/science.156.3775.636) by [Benoît Mandelbrot](https://en.wikipedia.org/wiki/Benoit_Mandelbrot). Mandelbrot uses data from a paper by [Lewis Fry Richardson](https://en.wikipedia.org/wiki/Lewis_Fry_Richardson) who showed that the length of a coastline changes with scale, or, more precisely, with the length (resolution) of the measuring stick (ruler) used. Mandelbrot discusses the fractal dimension *D* of such lines. *D* is 1 for a straight line, and higher for more wrinkled shapes. For the west coast of Britain, Mandelbrot reports that *D*=1.25. Here I show how to measure the length of a coastline with rulers of different lengths and how to compute a fractal dimension. 
 
-First we get a high spatial resolution (30 m) coastline for the United Kingdom from the [GADM](http://www.gadm.org) database.
+First we get a coastline for the United Kingdom from the [GADM](https://gadm.org) database. We use a simplified version, in which the nodes (coordinates) that make up the coastline are typically about 4 km apart. That is good enough for the relatively long rulers that we will use.
 
 ```{r, frac1}
 library(terra)
@@ -12,31 +12,31 @@ uk <- w[w$GID_0=="GBR", ]
 plot(uk)
 ```
 
-This is a single "multi-polygon" (it has a single geometry) and a longitude/latitude coordinate reference system. 
+This is a single "multi-polygon" (it has a single geometry) with a longitude/latitude coordinate reference system. 
 ```{r}
 as.data.frame(uk)
 ```
 
-Let's transform this to a planar coordinate system. That is not required, but it will speed up computations. We used the [British National Grid](https://spatialreference.org/ref/epsg/osgb-1936-british-national-grid/) coordinate reference system, which is based on the Transverse Mercator (tmerc) projection, with units in meter.  
+Let's transform this to a planar coordinate system. That is not required, but it will speed up computations. We use the [British National Grid](https://spatialreference.org/ref/epsg/27700/) coordinate reference system, which is based on the Transverse Mercator (tmerc) projection, with units in meters.  
 
 ```{r}
 prj <- "epsg:27700"
 ```
 
-With that we can transform the coordinates of `uk` from longitude latitude to the British National Grid.
+With that we can transform the coordinates of `uk` from longitude/latitude to the British National Grid.
 
 ```{r}
 guk <- project(uk, prj) 
 ```
 
-We only want the main island, so want need to separate (disaggregate) the different polygons.
+We only want the main island, so we need to separate (disaggregate) the different polygons.
 
 ```{r}
 duk <- disagg(guk)
 head(duk)
 ```
 
-Now we have 920 features. We want the largest one. 
+Now we have `r nrow(duk)` features. We want the largest one. 
 ```{r}
 a <- expanse(duk)
 i <- which.max(a)
@@ -79,14 +79,16 @@ measure_with_ruler <- function(pols, stick_length, lonlat=FALSE) {
 		pd <- distance(gg[1,,drop=FALSE], gg, lonlat)
 		pd <- as.vector(pd)
 		# get the first point that is past the end of the ruler
-		# this is precise enough for our high resolution coastline
+		# this is precise enough if the nodes are much closer
+		# to each other than the length of the ruler
 		i <- which(pd > stick_length)[1]
 		if (is.na(i)) {
 			stop('Ruler is longer than the maximum distance found')
 		}
 		
-		# get the record number for new point in the original order 
-		newpt <- i + p
+		# get the record number for the new point in the original order
+		# (the first point in gg is point p)
+		newpt <- p + i - 1
 		
 		# stop if past the last point
 		if (newpt >= nr) break
@@ -100,7 +102,7 @@ measure_with_ruler <- function(pols, stick_length, lonlat=FALSE) {
 }
 ```
 
-Now we have the function, life is easy, we just call it a couple of times, using rulers of different lengths (although it takes a while to run). 
+Now that we have the function, life is easy. We just call it a couple of times, using rulers of different lengths (although it takes a while to run). 
 
 ```{r}
 y <- list()
@@ -124,18 +126,18 @@ for (i in 1:length(y)) {
 	lines(bar, lwd=2)
 	points(bar, pch=20, cex=1.5)
 	text(525000, mean(bar[,2]), paste(rulers[i], '  km'), cex=1.5)
-	text(525000, bar[2,2]-50000, paste0('(', nrow(p), ')'), cex=1.25)
+	text(525000, bar[2,2]-50000, paste0('(', nrow(p)-1, ')'), cex=1.25)
 }
 ```
 
-*The coastline of Britain, measured with rulers of different lengths. The number of segments is in parenthesis.*
-f
+*The coastline of Britain, measured with rulers of different lengths. The number of segments is in parentheses.*
 
 Here is the fractal (log-log) plot. Note how the axes are on the log scale, but that I used the non-transformed values for the labels. 
 
 ```{r, frac20, fig.width=6, fig.height=6}
-# number of times a ruler was used
-n <- sapply(y, nrow)
+# number of times a ruler was used (the number of segments, 
+# that is, the number of points minus one)
+n <- sapply(y, nrow) - 1
 
 # set up empty plot
 plot(log(rulers), log(n), type='n', xlim=c(2,6), ylim=c(2,6), axes=FALSE,
@@ -160,10 +162,10 @@ What does this mean? Let's try some very small rulers, from 1 mm to 10 m.
 small_rulers <- c(0.000001, 0.00001, 0.0001, 0.001, 0.01)  # km
 nprd <- exp(predict(m, data.frame(rulers=small_rulers)))
 coast <- nprd * small_rulers
-plot(small_rulers, coast, xlab='Length of ruler', ylab='Length of coast', pch=20, cex=2, col='red')
+plot(small_rulers, coast, xlab='Length of ruler (km)', ylab='Length of coast (km)', pch=20, cex=2, col='red')
 ```
 
-So as the ruler get smaller, the coastline gets exponentially longer. As the ruler approaches zero, the length of the coastline approaches infinity. 
+So as the ruler gets smaller, the coastline gets much longer. As the ruler approaches zero, the length of the coastline approaches infinity. 
 
 The fractal dimension *D* of the coast of Britain is the (absolute value of the) slope of the regression line.
 
@@ -171,11 +173,11 @@ The fractal dimension *D* of the coast of Britain is the (absolute value of the)
 m
 ```
 
-Get the slope 
+Get the slope:
 ```{r}
 -1 * m$coefficients[2]
 ```
 
-Not to far away from Mandelbrot's *D* = 1.25 for the west coast of Britain.
+Not too far away from Mandelbrot's *D* = 1.25 for the west coast of Britain.
 
 [Further reading](http://www.wahl.org/fe/HTML_version/link/FE4W/c4.htm).

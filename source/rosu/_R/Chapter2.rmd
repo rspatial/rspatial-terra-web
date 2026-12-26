@@ -7,7 +7,7 @@ editor_options:
 
 ## Introduction
 
-This page shows how you can implement the examples provided in Chapter 2 of [O'Sullivan and Unwin (2010)](https://www.wiley.com/en-us/Geographic+Information+Analysis%2C+2nd+Edition-p-9780470288573). To get most out of this, go through the examples slowly, line by line. You should inspect the objects created and read the help files associated with the functions used. 
+This page shows how you can implement the examples provided in Chapter 2 of [O'Sullivan and Unwin (2010)](https://www.wiley.com/en-us/Geographic+Information+Analysis%2C+2nd+Edition-p-9780470288573). To get the most out of this, go through the examples slowly, line by line. You should inspect the objects created and read the help files associated with the functions used. 
 
 ## The Modifiable Areal Unit Problem
 
@@ -64,10 +64,10 @@ plot(ind, dep)
 abline(m)
 ```
 
-OK. But let's see how to make a plot that looks more like the one in the book. I first set up a plot without axes, and then add the two axes I want (in stead of the standard box). `las=1` rotates the labels to a horizontal position. The arguments `yaxs="i"`, and `xaxs="i"` force the axes to be drawn at the edges of the plot window (overwriting the default to enlarge the ranges by 6%). To get the filled diamond symbol, I use `pch=18`. See `plot(1:25, pch=1:25)` for more numbered symbols. 
+OK. But let's see how to make a plot that looks more like the one in the book. I first set up a plot without axes, and then add the two axes I want (instead of the standard box). `las=1` rotates the labels to a horizontal position. The arguments `yaxs="i"`, and `xaxs="i"` force the axes to be drawn at the edges of the plot window (overwriting the default to enlarge the ranges by 6%). To get the filled diamond symbol, I use `pch=18`. See `plot(1:25, pch=1:25)` for more numbered symbols. 
 
 
-Then I add the formula by extracting the coefficients from the regression summary object `s` that was created above, and by concatenating the text elements with the `paste0` function. Creating the superscript in R^2^ also takes some fiddling. Don't worry about understanding the details of that. There are a few alternative ways to do this, all of them can be found [on-line](http://lukemiller.org/index.php/2012/10/adding-p-values-and-r-squared-values-to-a-plot-using-expression/), so there is no need to remember how to do it.
+Then I add the formula by extracting the coefficients from the regression summary object `s` that was created above, and by concatenating the text elements with the `paste0` function. Creating the superscript in R^2^ also takes some fiddling. Don't worry about understanding the details of that. There are a few alternative ways to do this, all of them can be found [on-line](https://lukemiller.org/index.php/2012/10/adding-p-values-and-r-squared-values-to-a-plot-using-expression/), so there is no need to remember how to do it.
 
 The regression line should only cover the range (min to max value) of variable `ind`. An easy way to do that is to use the regression model to predict values for these extremes and draw a line between these.  
 
@@ -123,7 +123,7 @@ ri <- rast(mi)
 rd <- rast(md)
 ```
 
-Inspect one of these new objects
+Inspect one of these new objects.
 ```{r, ch2-4b}
 ri
 plot(ri, legend=FALSE)
@@ -131,9 +131,9 @@ text(ri)
 ```
 
 
-The "terra" package has an aggregate function that we will use. We specify that we want to aggregate sets of 2 columns, but not aggregate rows. The values for the new cells should be computed from the original cells using the mean function. 
+The "terra" package has an aggregate function that we will use. We specify that we want to aggregate sets of 2 columns, but not aggregate rows. The values for the new cells should be computed from the original cells using the `mean` function.
 
-__Question 2__: *Instead of the `mean` function What other functions could, in principle, reasonably be used in an aggregation of raster cells?*
+__Question 2__: *Instead of the* `mean` *function, what other functions could, in principle, reasonably be used in an aggregation of raster cells?*
 
 
 ```{r, ch2-5a}
@@ -141,7 +141,7 @@ ai1 <- aggregate(ri, c(2, 1), fun=mean)
 ad1 <- aggregate(rd, c(2, 1), fun=mean)
 ```
 
-Inspect the results
+Inspect the results.
 
 ```{r, ch2-5b}
 as.matrix(ai1)
@@ -166,7 +166,7 @@ head(d1)
 ```
 
 To recap: each matrix was used to create a `SpatRaster` that we aggregated and then combined. Each of the aggregated `SpatRaster` layers became a single variable (column) in the `data.frame`.
-If would perhaps have been more efficient to first make a `SpatRaster` and then `aggregate`.
+It would perhaps have been more efficient to first make a `SpatRaster` with two layers, and then `aggregate` that.
 
 __Question 3__: *There are other ways to do the above (converting two* `SpatRaster` *objects to a* `data.frame`*). Show how to obtain the same result (*`d1`*) using* `as.vector` *and* `cbind`.
 
@@ -176,7 +176,7 @@ Let's fit a regression model again, now with these aggregated data:
 ma1 <- glm(dep~ind, data=d1)
 ```
 
-Same idea for for the other aggregation ('Aggregation scheme 2'). But note that the arguments to the `aggregate` function are, of course, different.
+Same idea for the other aggregation ('Aggregation scheme 2'). But note that the arguments to the `aggregate` function are, of course, different.
 
 ```{r, ch2-7}
 ai2 <- aggregate(ri, c(1, 2), fun=mean)
@@ -199,9 +199,9 @@ ma1$coefficients
 ma2$coefficients 
 ```
 
-Re-creating figure 2.1 takes some effort. We want to make a similar figure three times (two matrices and a plot). That makes it efficient and practical to use a function. [Look here](http://rspatial.org/intr/8-functions.html) if you do not remember how to write and use your own function in `R`:
+Re-creating figure 2.1 takes some effort. We want to make a similar figure three times (two matrices and a plot). That makes it efficient and practical to use a function. [Look here](../intr/8-functions.html) if you do not remember how to write and use your own function in `R`:
 
-The function I wrote, called `plotMAUP`, is a bit complex, so I do not show it here. But you can find it in the [source code](/_sources/rosu/Chapter2.rst.txt) for this page. Have a look at it if you can, don't worry about the details, but see if you can understand the main reason for each step. It helps to try the lines of the function one by one (outside of the function). 
+The function I wrote, called `plotMAUP`, is a bit complex, so I do not show it here. But you can find it in the [source code](https://github.com/rspatial/rspatial-terra-web/blob/master/source/rosu/_R/Chapter2.rmd) for this page. Have a look at it if you can, don't worry about the details, but see if you can understand the main reason for each step. It helps to try the lines of the function one by one (outside of the function). 
 
 ```{r, include=FALSE}
 plotMAUP <- function(r1, r2, title="") {
@@ -292,7 +292,7 @@ text(pts+5, LETTERS[1:6])
 
 ### Distance
 
-It is easy to make a distance matrix (see page 47)
+It is easy to make a distance matrix (see page 47).
 ```{r}
 dis <- dist(pts)
 dis
@@ -300,9 +300,9 @@ D <- as.matrix(dis)
 round(D)
 ```
 
-Distance matrices are used in all kinds of non-geographical applications. For example, they are often used to create cluster diagrams (dendograms). 
+Distance matrices are used in all kinds of non-geographical applications. For example, they are often used to create cluster diagrams (dendrograms). 
 
-__Question 4__: *Show R code to make a cluster dendogram summarizing the distances between these six sites, and plot it. See* `?hclust`. 
+__Question 4__: *Show R code to make a cluster dendrogram summarizing the distances between these six sites, and plot it. See* `?hclust`. 
 
 
 ### Adjacency
@@ -315,7 +315,7 @@ a <-  D < 50
 a
 ```
 
-To make this match matrix 2.6 on page 48, set the diagonal values to `NA` (we do not consider a point to be adjacent to itself). Also change the change the `TRUE/FALSE` values to to `1/0` using a simple trick (multiplication with 1)
+To make this match matrix 2.6 on page 48, set the diagonal values to `NA` (we do not consider a point to be adjacent to itself). Also change the `TRUE/FALSE` values to `1/0` using a simple trick (multiplication with 1).
 
 ```{r}
 diag(a) <- NA
@@ -363,7 +363,7 @@ W <- 1 / D
 round(W, 4)
 ```
 
-Row-normalization is not that difficult either. First get rid if the `Inf` values by changing them to `NA`. (Where did the `Inf` values come from?)
+Row-normalization is not that difficult either. First get rid of the `Inf` values by changing them to `NA`. (Where did the `Inf` values come from?)
 
 ```{r}
 W[!is.finite(W)] <- NA
@@ -377,7 +377,7 @@ rtot <- rowSums(W, na.rm=TRUE)
 rtot
 ```
 
-Divide the rows by their totals and check if they row sums add up to 1.
+Divide the rows by their totals and check if the row sums add up to 1.
 ```{r}
 W <- W / rtot
 rowSums(W, na.rm=TRUE)
@@ -389,7 +389,7 @@ colSums(W, na.rm=TRUE)
 ```
 
 
-__Question 5__: *Show how you can do 'column-normalization' (Just an exercise, in spatial data analysis this is not a typical thing to do).*
+__Question 5__: *Show how you can do 'column-normalization' (just an exercise, in spatial data analysis this is not a typical thing to do).*
 
 
 ### Proximity polygons
@@ -410,7 +410,7 @@ points(vp, pch=20, cex=2)
 text(vp, toupper(letters[1:6]), pos=4, cex=1.5, halo=TRUE)
 ```
 
-Note that the `voronoi` functions returns a `SpatVector`. This is a class (type of object) that can be used to represent geospatial polygons in *R*. 
+Note that the `voronoi` function returns a `SpatVector`. This is a class (type of object) that can be used to represent geospatial polygons in *R*. 
 
 ```{r}
 class(v)

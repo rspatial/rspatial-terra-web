@@ -3,7 +3,7 @@
 
 ## Introduction
 
-This handout accompanies Chapter 7 in [O'Sullivan and Unwin (2010)](http://www.wiley.com/WileyCDA/WileyTitle/productCd-0470288574.html). 
+This handout accompanies Chapter 7 in [O'Sullivan and Unwin (2010)](https://www.wiley.com/en-us/Geographic+Information+Analysis%2C+2nd+Edition-p-9780470288573). 
 
 ## The area of a polygon
 
@@ -15,20 +15,20 @@ pol <- matrix(c(1.7, 2.6, 5.6, 8.1, 7.2, 3.3, 1.7, 4.9, 7, 7.6, 6.1, 2.7, 2.7, 4
 sppol <- vect(pol, "polygons")
 ```
 
-For illustration purposes, we create the "negative area" polygon as well
+For illustration purposes, we create the "negative area" polygon as well.
 ```{r}
 negpol <- rbind(pol[c(1,6:4),], cbind(pol[4,1], 0), cbind(pol[1,1], 0))
 spneg <- vect(negpol, "polygons")
 ```
 
-Now plot
+Now plot.
 ```{r, polygons}
 
 cols <- c('light gray', 'light blue')
 plot(sppol, xlim=c(1,9), ylim=c(1,10), col=cols[1], axes=FALSE, xlab='', ylab='', 
       lwd=2, yaxs="i", xaxs="i")
-plot(spneg, col=cols[2], add=T)
-plot(spneg, add=T, density=8, angle=-45, lwd=1)
+plot(spneg, col=cols[2], add=TRUE)
+plot(spneg, add=TRUE, density=8, angle=-45, lwd=1)
 segments(pol[,1], pol[,2], pol[,1], 0)
 text(pol, LETTERS[1:6], pos=3, col='red', font=4)
 arrows(1, 1, 9, 1, 0.1, xpd=T)
@@ -39,7 +39,7 @@ legend(6, 9.5, c('"positive" area', '"negative" area'), fill=cols, bty = "n")
 ``` 
  
 
-Compute area
+Compute the area.
 ```{r}
 p <- rbind(pol, pol[1,])
 x <- p[-1,1] - p[-nrow(p),1]
@@ -47,12 +47,12 @@ y <- (p[-1,2] + p[-nrow(p),2]) / 2
 sum(x * y)
 ```
 
-Or simply use an existing function. To make sure that the coordinates are not interpreted as longitude/latitude I assign an arbitrary planar coordinate reference system.
+Or simply use an existing function. To make sure that the coordinates are not interpreted as longitude/latitude I assign an arbitrary planar coordinate reference system. By default, `expanse` transforms planar coordinates to longitude/latitude to get a more precise result (because planar coordinate reference systems distort area). Here we do not want that, so we use `transform=FALSE`.
 
 
 ```{r}
 crs(sppol) <- '+proj=utm +zone=1'
-expanse(sppol)
+expanse(sppol, transform=FALSE)
 ``` 
 
 
@@ -84,12 +84,12 @@ i <- rowSums(wus)
 round(100 * table(i) / length(i), 1)
 ```
 
-Apparently, I am using a different data set than OSU (compare the above with table 7.1). By changing the `level` argument to `2` in the `getData` function you can run the same for counties. 
+Apparently, I am using a different data set than OSU (compare the above with table 7.1). By changing the `level` argument to `2` in the `gadm` function you can run the same for counties. 
 
 
 ## Spatial structure
 
-Read the Auckland data from the `rspat` package
+Read the Auckland data from the `rspat` package.
 
 ```{r, auck1}
 if (!require("rspat")) remotes::install_github('rspatial/rspat')
@@ -98,7 +98,7 @@ pols <- spat_data("auctb")
 ``` 
 
 
-The tuberculosis data used here were estimated them from figure 7.7. Compare:
+The tuberculosis data used here were estimated from figure 7.7. Compare:
 
 ```{r, auck2, fig.width=8}
 par(mai=c(0,0,0,0))
@@ -107,11 +107,11 @@ cuts <- cut(pols$TB, classes)
 n <- length(classes)
 cols <- rev(gray(0:n / n))
 plot(pols, col=cols[as.integer(cuts)])
-legend('bottomleft', levels(cuts), fill=cols)
+legend('bottomleft', levels(cuts), fill=cols, cex=.8, inset=.05)
 ```
 
 
-Find "rook" connetected areas.
+Find "rook" connected areas.
 
 ```{r}
 wr <- adjacent(pols, type="rook", symmetrical=TRUE)
@@ -145,26 +145,34 @@ wd1 <- nearby(pols, distance=1000)
 wd25 <- nearby(pols, distance=2500)
 ```
 
-Nearest neighbors:
+Nearest neighbors. In this case `nearby` returns a matrix with a row for each polygon, and a column for each of the *k* neighbors.
 ```{r}
 k3 <- nearby(pols, k=3)
 k6 <- nearby(pols, k=6)
+head(k3)
 ```
 
-Delauny:
+To be able to plot these, we transform them to a two-column matrix with pairs (from, to), like the ones we created above.
+```{r}
+k3 <- cbind(from=k3[,1], to=as.vector(k3[,-1]))
+k6 <- cbind(from=k6[,1], to=as.vector(k6[,-1]))
+head(k3)
+```
+
+Delaunay:
 ```{r}
 d <- delaunay(centroids(pols))
 ```
 
-Lag-two Rook:
+Lag-two Rook. These are the neighbors of the neighbors, not including the (lag-one) neighbors and the polygon itself.
 ```{r}
 wrs <- adjacent(pols, "rook", symmetrical=FALSE)
-uf <- sort(unique(wrs[,1]))
 wr2 <- list()
 for (i in 1:length(pols)) {
 	lag1 <- wrs[wrs[,1]==i, 2]
   lag2 <- wrs[wrs[,1] %in% lag1, ] 	
   lag2[,1] <- i
+	lag2 <- lag2[!(lag2[,2] %in% c(i, lag1)), , drop=FALSE]
 	wr2[[i]] <- unique(lag2)
 }
 
@@ -207,12 +215,12 @@ I = \frac{n}{\sum_{i=1}^n (y_i - \bar{y})^2} \frac{\sum_{i=1}^n \sum_{j=1}^n w_{
 $$
 
 
-The number of observations
+The number of observations:
 ```{r}
 n <- length(pols)
 ``` 
 
-Values 'y' and 'ybar' (the mean of y).
+Values `y` and `ybar` (the mean of `y`).
 
 ```{r}
 y <- pols$TB
@@ -225,7 +233,7 @@ $$
 (y_i - \bar{y})(y_j - \bar{y}) 
 $$ 
 
-That is, (yi-ybar)(yj-ybar) for all pairs. 
+That is, `(yi-ybar)(yj-ybar)` for all pairs. 
 I show two methods to compute that.
 
 Method 1:
@@ -286,7 +294,7 @@ MI <- vr * sw
 MI
 ``` 
 
-After doing this 'by hand', now let's use the terra package to compute Moran's *I*. 
+After doing this 'by hand', now let's use the `terra` package to compute Moran's *I*. 
 
 ```{r}
 autocor(y, wm)
@@ -300,11 +308,12 @@ This is how you can (theoretically) estimate the expected value of Moran's *I*. 
 EI
 ``` 
 
-So is the value we found significant, in the sense that is it not a value you would expect to find by random chance? Significance can be tested analytically (see `spdep::moran.test`) but it is much better to use Monte Carlo simulation. We test the (one-sided) probability of getting a value as high as the observed *I*.
+So is the value we found significant, in the sense that it is not a value you would expect to find by random chance? Significance can be tested analytically (see `spdep::moran.test`) but it is much better to use Monte Carlo simulation. We test the (one-sided) probability of getting a value as high as the observed *I*.
 
 ```{r}
 I <- autocor(pols$TB, wm)
 nsim <- 99
+set.seed(0)
 mc <- sapply(1:nsim, function(i) autocor(sample(pols$TB), wm))
 
 P <- 1 - sum((I > mc) / (nsim+1))
@@ -315,10 +324,10 @@ P
 __Question 1__: *How do you interpret these results (the significance tests)?*
 
 
-__Question 2__: *What would a good value be for `nsim`?*
+__Question 2__: *What would be a good value for* `nsim`*?*
 
 
-__Question 3__: *Show a figure similar to Figure 7.9 in OSU.
+__Question 3__: *Show a figure similar to Figure 7.9 in OSU.*
 
 
 
@@ -347,8 +356,8 @@ Finally, the plot.
 plot(ams)
 reg <- lm(ams[,2] ~ ams[,1])
 abline(reg, lwd=2)
-abline(h=mean(ams[,2]), lt=2)
-abline(v=ybar, lt=2)
+abline(h=mean(ams[,2]), lty=2)
+abline(v=ybar, lty=2)
 ``` 
 
 Note that the slope of the regression line:
@@ -356,11 +365,11 @@ Note that the slope of the regression line:
 ```{r, ngb2}
 coefficients(reg)[2]
 ```
-is almost the same as Moran's *I*.
+is similar to Moran's *I*.
  
 
 See `spdep::moran.plot` for a more direct approach to accomplish the same thing (but hopefully the above makes it clearer how this is actually computed). 
 
-__Question 4__: *compute Geary's C for these data*
+__Question 4__: *Compute Geary's C for these data.*
 
 

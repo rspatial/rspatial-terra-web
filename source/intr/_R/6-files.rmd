@@ -33,7 +33,7 @@ The values of `f1` and `f2` are just names. A file with that name may, or may no
 file.exists(f1)
 ```
 
-Note that in path names `.` and `..` have a special meaning. The single dot refers to the current directory (the "working directory"). The double dots refers to one directory level higher. So if you set your *working directory* in *R*, like this 
+Note that in path names `.` and `..` have a special meaning. The single dot refers to the current directory (the "working directory"). The double dots refer to one directory level higher. So if you set your *working directory* in *R*, like this 
 
 ```
 setwd("d:/rspatial/intro") 
@@ -61,7 +61,7 @@ write.csv(d, "test.csv", row.names=FALSE)
 write.table(d, "test.dat", row.names=FALSE)
 ```
 
-`write.csv` is a derived from `write.table`. The main difference between the two is that in `write.csv` the field separator is a comma ("csv" stands for "comma separated values"), while in `write.table` the default is a tab (the `\t` character). 
+`write.csv` is derived from `write.table`. The main difference between the two is that in `write.csv` the field separator is a comma ("csv" stands for "comma separated values"), while in `write.table` the default is a space (you can use `sep="\t"` to get tab-delimited files). 
 
 Now we have two files on disk.
 
@@ -70,7 +70,7 @@ file.exists("test.csv")
 file.exists("test.dat")
 ```
 
-As we only specified a file name, but not a path, the files are in our working directory. We can use `getwd`(get working directory) to see where that is.
+As we only specified a file name, but not a path, the files are in our working directory. We can use `getwd` (get working directory) to see where that is.
 
 ```{r}
 getwd()
@@ -89,7 +89,7 @@ d <- read.csv("test.csv", stringsAsFactors=FALSE)
 head(d)
 ```
 
-Sometimes values are delimited by other characters. In that case you can try `read.table`. `read.table` has an argument `sep` (separator) to indicate the field delimiter. Here we do not use that, because the default (whitespace, tab) works fine. 
+Sometimes values are delimited by other characters. In that case you can try `read.table`. `read.table` has an argument `sep` (separator) to indicate the field delimiter. Here we do not use that, because the default (any "white space", that is, one or more spaces or tabs) works fine. 
 
 
 ```{r}
@@ -97,7 +97,7 @@ d <- read.table("test.dat", stringsAsFactors=FALSE)
 head(d)
 ```
 
-Note that `read.table` did not automatically recognize the header row with the variable names. Instead, the variable names have become the first records, and new dummy variable names `V1`, `V2` and `V3` were assigned. To fix that, we use the `header` argument:
+Note that `read.table` did not automatically recognize the header row with the variable names. Instead, the variable names have become the first record, and new dummy variable names `V1`, `V2` and `V3` were assigned. To fix that, we use the `header` argument:
 
 ```{r}
 d <- read.table("test.dat", header=TRUE, stringsAsFactors=FALSE)
@@ -107,10 +107,11 @@ head(d)
 `read.table` can also read csv files; you just need to tell it that the field delimiter is a comma.
 
 ```{r}
-d <- read.table("test.dat", sep=",", stringsAsFactors=FALSE)
+d <- read.table("test.csv", header=TRUE, sep=",", stringsAsFactors=FALSE)
+head(d)
 ```
 
-In the examples above, I used `stringsAsFactors=FALSE`. This is not required, but it is helpful. Otherwise, all character variables are converted to factors, which in many cases is a nuisance. If `read.table` fails, there are other options, such as `readLines`.
+In the examples above, I used `stringsAsFactors=FALSE`. That has been the default since *R* version 4.0, so you can leave it out. In older versions of *R*, all character variables were converted to factors by default, which in many cases was a nuisance. You will still see this argument in a lot of code. If `read.table` fails, there are other options, such as `readLines`.
 
 ```{r}
 d <- readLines("test.csv")
@@ -125,25 +126,27 @@ x <- sapply(d, function(i){ unlist(strsplit(i, ",")) }, USE.NAMES=FALSE)
 t(x)
 ```
 
-And then some. (`sapply` is explained later on). 
+And then some. (`sapply` is explained later on).
 
-For some files, readLines is the way to go. For example, you may want to read 'html' files if you are scraping a website. We can read this very page:
+For some files, `readLines` is the way to go. For example, you may want to read 'html' files if you are scraping a website. We can read this very page:
 
 ```{r, warning=FALSE}
 webpage <- readLines("https://rspatial.org/intr/6-files.html", warn=FALSE)
-#show some lines:
-webpage[293:295]
+# number of lines
+length(webpage)
+# the line that has the title of the page
+grep("<title>", webpage, value=TRUE)
 ```
 
 Another relevant function in this context is `list.files`. That shows you which files are present in your working directory (or another path of choice) and perhaps all other subdirectories (when using the argument `recursive=TRUE`). By doing something like `ff <- list.files(pattern = 'csv$')` you can get a vector of all files with names that end with "csv" (that is what the `$` sign is for). 
  
 Before writing files (e.g. with `write.csv`, `write.table`, or `writeLines`), you may want to use `dir.exists` to assure that the path you are using exists and perhaps use `dir.create` if it does not.
  
-Filenames need to be the *full* file name, including the path, unless you are reading from or writing to the working directory. You can set the working directory with `setwd`. For example: `setwd("C:/projects/research/)`.
+Filenames need to be the *full* file name, including the path, unless you are reading from or writing to the working directory. You can set the working directory with `setwd`. For example: `setwd("C:/projects/research/")`.
  
 ## Excel files 
 
-It it is possible to directly read Excel files with the `readxl` package. You may first need to install the package with 
+It is possible to directly read Excel files with the `readxl` package. You may first need to install the package with 
 
 ```
 install.packages("readxl")
@@ -170,4 +173,4 @@ class(x)
 head(x)
 ```
 
-See `?read_excel` for options such as selecting a specific "sheet"
+See `?read_excel` for options such as selecting a specific "sheet".

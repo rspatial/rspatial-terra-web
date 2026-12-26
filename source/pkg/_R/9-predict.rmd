@@ -1,9 +1,9 @@
 
 # Spatial prediction
 
-This chapters shows some examples for making spatial prediction with different types of models. Using the `predict` and `interpolate` methods.
+This chapter shows some examples of making spatial predictions with different types of models, using the `predict` and `interpolate` methods.
 
-The is the data we use. 
+These are the data we use. 
 
 ```{r exa, message=FALSE}
 library(terra)
@@ -31,7 +31,7 @@ v <- data.frame(cbind(pa=xy[,1], e))
 
 ### GLM
 
-A general linear model (GLM) 
+A generalized linear model (GLM).
 
 ```{r glm}
 #build a model, here with glm 
@@ -53,7 +53,7 @@ r1log <- predict(logo, model, type="response")
 # and this list needs to be transformed to a matrix
 
 predfun <- function(model, data) {
-  v <- predict(model, data, se.fit=TRUE)
+  v <- predict(model, data, type="response", se.fit=TRUE)
   cbind(p=as.vector(v$fit), se=as.vector(v$se.fit))
 }
 
@@ -63,7 +63,7 @@ r2 <- predict(logo, model, fun=predfun)
 
 ### Principal components
 
-Here using sampling to simulate an object too large to feed all its values to prcomp
+Here we use sampling to simulate an object that is too large to feed all its values to `prcomp`.
 
 ```{r pca}
 sr <- values(spatSample(logo, 100, as.raster=TRUE))
@@ -108,7 +108,7 @@ plot(r4, range=c(0,1))
 
 ## cforest 
 
-cforest is an alternative Random Forest implementation. Here an example with a `factors` argument
+cforest is an alternative Random Forest implementation. Here is an example with a custom predict function.
 
 ```{r cfor}
 library(party)
@@ -121,7 +121,7 @@ predfun <- function(m, d, ...) predict(m, newdata=d, ...)
 pc <- predict(logo, m, OOB=TRUE, fun=predfun)
 ```
 
-With a knn model, we can use "app" instead of "predict"
+With a knn model, we can use `app` instead of `predict`.
 
 ```{r knn}
 library(class)
@@ -162,7 +162,7 @@ plot(se)
 ```
 
 
-Add another predictor variable; let"s call it elevation
+Add another predictor variable; let's call it elevation.
 
 ```{r tps2, message=FALSE}
 elevation <- (init(r, "x") * init(r, "y")) / 100000000
@@ -178,7 +178,7 @@ tps2 <- Tps(vv[,1:3], vv[,4])
 #p2 <- interpolate(elevation, tps2)
 #plot(p2) 
 
-# as a linear coveriate
+# as a linear covariate
 tps3 <- Tps(vv[,1:2], vv[,4], Z=vv[,3])
 
 # Z is a separate argument in Krig.predict, so we need a new function
@@ -206,9 +206,10 @@ z <- interpolate(r, mg, debug.level=0)
 
 ### Kriging 
 
-Kriging with gstat examples. Examples provided by Maurizio Marchi
+Kriging with `gstat`. These examples were provided by Maurizio Marchi.
 
-orinary kriging
+Ordinary kriging
+
 ```{r krig}
 v <- variogram(log(zinc)~1, ~x+y, data=meuse)
 mv <- fit.variogram(v, vgm(1, "Sph", 300, 1))
@@ -217,17 +218,20 @@ OK <- interpolate(r, gOK, debug.level=0)
 plot(OK)
 ```
 
-universial kriging
+Universal kriging. This requires a raster with the elevation, which we create by interpolating the elevation of the sample points.
+
 ```{r}
 vu <- variogram(log(zinc)~elev, ~x+y, data=meuse)
 mu <- fit.variogram(vu, vgm(1, "Sph", 300, 1))
 gUK <- gstat(NULL, "log.zinc", log(zinc)~elev, meuse, locations=~x+y, model=mu)
-names(r) <- "elev"
-UK <- interpolate(r, gUK, debug.level=0)
+ge <- gstat(id="elev", formula=elev~1, locations=~x+y, data=meuse, nmax=7, set=list(idp=.5))
+elev <- interpolate(r, ge, debug.level=0)[["elev.pred"]]
+names(elev) <- "elev"
+UK <- interpolate(elev, gUK, debug.level=0)
 plot(UK)
 ```
 
-co-kriging
+Co-kriging
 
 ```{r}
 gCoK <- gstat(NULL, 'log.zinc', log(zinc)~1, meuse, locations=~x+y)

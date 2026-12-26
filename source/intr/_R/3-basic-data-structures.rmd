@@ -1,6 +1,6 @@
 # Basic data structures
 
-In the previous chapter we saw the most basic data types in *R*: vectors of numeric, integer, character, factor and boolean values. A vector is a one-dimensional structure of a single type. In this chapter we look at multi-dimensional data structures: the `matrix`, `data.frame` and `list`.
+In the previous chapter we saw the most basic data types in *R*: vectors of numeric, integer, character, factor and logical (boolean) values. A vector is a one-dimensional structure of a single type. In this chapter we look at multi-dimensional data structures: the `matrix`, `data.frame` and `list`.
 
 ## Matrix
 
@@ -28,20 +28,20 @@ m <- matrix(1:6, ncol=2, nrow=3)
 t(m)
 ```
 
-Matrices are often created by column-binding and/or row-binding vectors (or other matrices), using the function `cbind` or `rbind`. These are two of the most commonly used functions in *R* so pay close attention!
+Matrices are often created by column-binding and/or row-binding vectors (or other matrices), using the functions `cbind` and `rbind`. These are two of the most commonly used functions in *R* so pay close attention!
  
 ```{r}
 a <- c(1,2,3)
 b <- 5:7
 ```
 
-column binding
+Column binding:
 ```{r}
 m1 <- cbind(a, b)
 m1
 ```
 
-row binding
+Row binding:
 ```{r}
 m2 <- rbind(a, b)
 m2
@@ -60,7 +60,7 @@ We can get information about the properties of a matrix with functions such as `
 ```{r}
 nrow(m)
 ncol(m)
-# dimensions of m (nrow, ncol))
+# dimensions of m (nrow, ncol)
 dim(m)
 # number of cells, or nrow(m) * ncol(m)
 length(m)
@@ -83,13 +83,13 @@ m
 ```
 
 
-A matrix can only store a single data type (either numeric, character, ...) . If you try to mix character and numeric values, all values will become character values.
+A matrix can only store a single data type (either numeric, character, ...). If you try to mix character and numeric values, all values will become character values.
   
 ```{r}
 cbind(vchar=c('a','b'), vnumb=1:2)
 ```
 
-You can see that 1 and 2 are character values because they are quoted. You could not use them in algebra without first converting them back to numbers. Note that the column names were set by providing them to `cbind`
+You can see that 1 and 2 are character values because they are quoted. You could not use them in algebra without first converting them back to numbers. Note that the column names were set by providing them to `cbind`.
 
 A matrix is a two dimensional array. Higher dimensional arrays can also be created. See `help(array)`, but these data structures are not that commonly used, so we do not discuss them here.
 
@@ -103,7 +103,7 @@ A simple list:
 list(1:3)
 ```
 
-It shows that the first element `[[1]]` contains a vector of `1, 2, 3`
+It shows that the first element `[[1]]` contains a vector of `1, 2, 3`.
 
 Here is one with two data types.
 ```{r}

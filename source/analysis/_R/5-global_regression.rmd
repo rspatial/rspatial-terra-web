@@ -1,7 +1,7 @@
 # Spatial distribution models
 
 
-This page shows how you can use the Random Forest algorithm to make spatial predictions. This approach is widely used, for example to classify remote sensing data into different land cover classes. But here our objective is to predict the entire range of a species based on a set of locations where it has been observed. As an example, we use the hominid species *Imaginus magnapedum* (also known under the vernacular names of "bigfoot" and "sasquatch"). This species is believed to occur in the United States, but it is so hard to find by scientists that its very existence is commonly denied by the mainstream media --- despite the many reports on Twitter! For more information about this controversy, see the article by Lozier, Aniello and Hickerson: [Predicting the distribution of Sasquatch in western North America: anything goes with ecological niche modelling](http://onlinelibrary.wiley.com/doi/10.1111/j.1365-2699.2009.02152.x/abstract).
+This page shows how you can use the Random Forest algorithm to make spatial predictions. This approach is widely used, for example to classify remote sensing data into different land cover classes. But here our objective is to predict the entire range of a species based on a set of locations where it has been observed. As an example, we use the hominid species *Imaginus magnapedum* (also known under the vernacular names of "bigfoot" and "sasquatch"). This species is believed to occur in the United States, but it is so hard to find by scientists that its very existence is commonly denied by the mainstream media --- despite the many reports on Twitter! For more information about this controversy, see the article by Lozier, Aniello and Hickerson: [Predicting the distribution of Sasquatch in western North America: anything goes with ecological niche modelling](https://doi.org/10.1111/j.1365-2699.2009.02152.x).
 
 We will use "citizen-science" data to find out: 
    
@@ -11,7 +11,7 @@ We will use "citizen-science" data to find out:
    
    c) How climate change might affect its distribution.
    
-In this context, this type of analysis is often referred to as 'species distribution modeling' or 'ecological niche modeling'. [Here is a more in-depth discussion](/terra/sdm) of this technique.
+In this context, this type of analysis is often referred to as 'species distribution modeling' or 'ecological niche modeling'. [Here is a more in-depth discussion](../sdm/index.html) of this technique.
 
 First make sure we have the packages needed:
 
@@ -25,7 +25,7 @@ if (!require("geodata")) install.packages("geodata")
 
 ### Observations
 
-We get a data set of reported Bigfoot observations
+We get a data set of reported Bigfoot observations.
 
 ```{r getData, echo=TRUE}
 library(terra)
@@ -46,11 +46,11 @@ bnds <- wrld[wrld$NAME_0 %in% c("Canada", "Mexico", "United States"), ]
 lines(bnds)
 ```
 
-So the are in Canada and in the United States, but no reports from Mexico, so far.
+So they are in Canada and in the United States, but no reports from Mexico, so far.
 
 ### Predictor variables
 
-Here, as is common in species distribution modeling, we use climate data as predictor variables in our model. Specifically, we use "bioclimatic variables", see: https://www.worldclim.org/data/bioclim.html. Here we used a spatial resolution of 10 minutes (one sixt of a degree). That is relatively coarse but it makes the download and processing faster.
+Here, as is common in species distribution modeling, we use climate data as predictor variables in our model. Specifically, we use "bioclimatic variables", see [this page](https://www.worldclim.org/data/bioclim.html). Here we use a spatial resolution of 10 minutes (one sixth of a degree). That is relatively coarse but it makes downloading and processing faster.
 
 ```{r, sup3}
 wc <- geodata::worldclim_global("bio", res=10, ".")
@@ -64,7 +64,7 @@ bfc <- extract(wc, bf[,1:2])
 head(bfc, 3)
 ```
 
-I remove the first column with the ID that we do not need. 
+I remove the first column with the ID, as we do not need it.
 
 ```{r, sup5}
 bfc <- bfc[,-1]
@@ -83,17 +83,17 @@ plot(bfc[ ,"wc2.1_10m_bio_1"], bfc[, "wc2.1_10m_bio_12"], col="red",
 
 Normally, one would build a model that would compare the values of the predictor variables at the locations where something was observed, with those values at the locations where it was not observed. But we do not have data from a systematic survey that determined presence and absence. We have presence-only data. (And, determining absence is not that simple. You blink and Bigfoot is gone!). 
 
-The common approach to deal with these type of data is to not model presence versus absence, but presence versus "background". The "background" is the random (or maximum entropy) expectation; it is what you would get if the species had no preference for any of the predictor variables (or to other variables that are not in the model, but correlated with the predictor variables).
+The common approach to deal with this type of data is to not model presence versus absence, but presence versus "background". The "background" is the random (or maximum entropy) expectation; it is what you would get if the species had no preference for any of the predictor variables (or to other variables that are not in the model, but correlated with the predictor variables).
 
-There is not much point in taking absence data from very far away (tropical Africa or Antarctica). Typically they are taken from more or less the entire study area for which we have presences data.
+There is not much point in taking absence data from very far away (tropical Africa or Antarctica). Typically they are taken from more or less the entire study area for which we have presence data.
 
-To do so, I first get the extent of all points
+To do so, I first get the extent of all points, and expand it with one degree on each side.
 ```{r}
-ext_bf <- ext(vect(bf[, 1:2])) + 1
+ext_bf <- ext(vect(bf[, 1:2], crs="lonlat")) + 1
 ext_bf
 ```
 
-And then I take 5000 random samples (excluding `NA` cells) from SpatExtent `e`, by using it as a "window" (blacking out all other areas) on the climate SpatRaster.
+And then I take 5000 random samples (excluding `NA` cells) from SpatExtent `ext_bf`, by using it as a "window" (blacking out all other areas) on the climate SpatRaster.
 
 ```{r}
 set.seed(0)
@@ -102,22 +102,22 @@ bg <- spatSample(wc, 5000, "random", na.rm=TRUE, xy=TRUE)
 head(bg)
 ```
 
-Instead of using `window` you could also subset the climate data like this `wc <- crop(wc, ext_bf)`
+Instead of using `window` you could also subset the climate data like this: `wc <- crop(wc, ext_bf)`.
 
-Above, with `spatSample`, I used the argument `xy=TRUE` to be able to show were these points are from:
+Above, with `spatSample`, I used the argument `xy=TRUE` to be able to show where these points are from:
 
 ```{r}
 plot(bg[, c("x", "y")])
 ```
 
-But we otherwise do not need them so I remove them again,
+But we otherwise do not need them so I remove them again.
 
 ```{r}
 bg <- bg[, -c(1:2)]
 ```
 
 
-We can now compare the climate of the presence and background points, for example, for temperature and rainfall
+We can now compare the climate of the presence and background points, for example, for temperature and rainfall.
 
 ```{r}
 plot(bg[,1], bg[,12], xlab="Annual mean temperature (°C)", 
@@ -141,7 +141,7 @@ bfe <- bfc[bf[,1] > -102, ]
 bfw <- bfc[bf[,1] <= -102, ]
 ```
 
-And now I combine the presence ("1") with the background ("0") data (I use the same background data for both subspecies) 
+And now I combine the presence ("1") with the background ("0") data (I use the same background data for both sub-species).
 
 ```{r}
 dw <- rbind(cbind(pa=1, bfw), cbind(pa=0, bg))
@@ -166,21 +166,21 @@ library(rpart)
 cart <- rpart(pa~., data=dw)
 ```
 
-The "complexity parameter" can be used as a stopping parameter to avoid overfitting. 
+The "complexity parameter" (`cp`) can be used as a stopping parameter to avoid overfitting. 
 
 ```{r, sup10ab}
 printcp(cart)
 plotcp(cart)
 ```
 
-Fit the model again, with fewer splits
+Fit the model again, with fewer splits.
 
 ```{r, sup10abc}
 cart <- rpart(pa~., data=dw, cp=0.02)
 ```
 
 
-And here is the tree
+And here is the tree:
 
 ```{r, sup10b}
 library(rpart.plot)
@@ -204,7 +204,7 @@ Notice that there are six values, because the regression tree has six leaves.
 
 ### Random Forest
 
-CART gives us a nice result to look at that can be easily interpreted (as you just illustrated with your answer to Question 1). But the approach suffers from high variance (meaning that the model tends to be over-fit, it is different each time a somewhat different datasets are used); and the quality of its predictions suffers from that. Random Forest does not have that problem as much. Above, with CART, we use regression, let's do both regression and classification here. 
+CART gives us a nice result to look at that can be easily interpreted (as you just illustrated with your answer to Question 1). But the approach suffers from high variance (meaning that the model tends to be over-fit; it is different each time a somewhat different dataset is used); and the quality of its predictions suffers from that. Random Forest does not have that problem as much. Above, with CART, we used regression; let's do both regression and classification here. 
 
 But first I set some points aside for validation (normally we would do k-fold cross-validation, but we keep it simple here).
 
@@ -221,7 +221,7 @@ First we do classification, by making a categorical variable for presence/backgr
 fpa <- as.factor(train[, 'pa'])
 ```
 
-Now fit the RandomForest model
+Now fit the Random Forest model.
 
 ```{r, sup12a}
 library(randomForest)
@@ -229,29 +229,29 @@ crf <- randomForest(train[, 2:ncol(train)], fpa)
 crf
 ```
 
-The Out-Of-Bag error rate is very small. 
+The Out-Of-Bag (OOB) error rate is small. But note that the error rate for the presence points (class "1") is much higher than for the background points. 
 
 The variable importance plot shows which variables are most important in fitting the model. 
-This is computed by randomizing each variable one by one, and then evaluating the decline in model prediction.
+This is computed by randomizing each variable one by one, and then evaluating the decline in the quality of the predictions.
 
 ```{r, sup12b}
 varImpPlot(crf)
 ```
 
 Now we use regression, rather than classification.
-First we tune a parameter.
+First we tune a parameter. (Not shown here is that `randomForest` warns that there are only two unique values in the response, and asks if you really want to do regression. We do.)
 
-```{r, sup14a}
+```{r, sup14a, warning=FALSE}
 trf <- tuneRF(train[, 2:ncol(train)], train[, "pa"])
 trf
 mt <- trf[which.min(trf[,2]), 1]
 mt
 ```
 
-__Question 2__: *What did tuneRF help us find? What does the values of mt represent?*
+__Question 2__: *What did tuneRF help us find? What does the value of `mt` represent?*
 
 
-```{r, sup14b}
+```{r, sup14b, warning=FALSE}
 rrf <- randomForest(train[, 2:ncol(train)], train[, "pa"], mtry=mt, ntree=250)
 rrf
 plot(rrf)
@@ -272,7 +272,7 @@ rp <- predict(wc, rrf, na.rm=TRUE)
 plot(rp)
 ```
 
-Note that the regression predictions are well-behaved, in the sense that they are between 0 and 1. However, they are continuous within that range, and if you wanted presence/absence, you would need a threshold. To get the optimal threshold, you would normally have a hold out data set, but here I use the training data for simplicity. 
+Note that the regression predictions are well-behaved, in the sense that they are between 0 and 1. However, they are continuous within that range, and if you wanted presence/absence, you would need a threshold. To get the optimal threshold, you need data that were not used to fit the model. Here I use the test data that we set aside above. 
 
 ```{r, sup17b}
 library(predicts)
@@ -281,12 +281,12 @@ eva
 ```
 
 
-We can make a [ROC plot](http://gim.unmc.edu/dxtests/roc2.htm)
+We can make a [ROC plot](https://en.wikipedia.org/wiki/Receiver_operating_characteristic).
 ```{r, sup18}
 plot(eva, "ROC")
 ```
 
-This suggests that the model is (very near) perfect in disinguising presence from background points. This is perhaps better illustrated with these plots:
+This suggests that the model is very good at distinguishing presence from background points. This is perhaps better illustrated with these plots:
 
 ```{r, sup18b}
 par(mfrow=c(1,2))
@@ -314,7 +314,7 @@ plot(rc)
 
 They are different because the classification used a threshold of 0.5, which is not necessarily appropriate.
 
-You can get probabilities for the classes (in this case there are 2 classes, presence and absence, and I only plot presence) 
+You can get probabilities for the classes (in this case there are 2 classes, background and presence, and I only plot presence).
 
 ```{r sup20b, fig.width=6, fig.height=4}
 rc2 <- predict(wc, crf, type="prob", na.rm=TRUE)
@@ -324,7 +324,7 @@ plot(rc2, 2)
 
 ## Extrapolation
 
-Now, let's see if our model is general enough to predict the distribution of the Eastern species. 
+Now, let's see if our model is general enough to predict the distribution of the Eastern sub-species. 
 
 ```{r sup22}
 eva2 <- pa_evaluate(predict(rrf, de[de$pa==1, ]), predict(rrf, de[de$pa==0, ]))
@@ -345,7 +345,7 @@ points(bf[,1:2], cex=.25)
 
 __Question 4__: *Why would it be that the model does not extrapolate well?*
 
-An important question in the biogeography of the Bigfoot would be if it can survive in other parts of the world (it has been spotted trying to get on commerical flights leaving North America). 
+An important question in the biogeography of the Bigfoot would be if it can survive in other parts of the world (it has been spotted trying to get on commercial flights leaving North America). 
 
 Let's see.
 
@@ -379,5 +379,5 @@ __Question 6__: *Make a map to show where conditions are improving for western b
 
 ## Further reading
 
-More on [Species distribution modeling with R](/terra/sdm).
+More on [Species distribution modeling with R](../sdm/index.html).
 

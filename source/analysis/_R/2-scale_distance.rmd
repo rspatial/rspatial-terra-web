@@ -9,42 +9,42 @@ editor_options:
 
 ## Introduction
 
-Scale, aggregation, and distance are two key concepts in spatial data analysis that can be difficult to come to grips with. This chapter first discusses scale and related concepts resolution, aggregation and zonation. The second part of the chapter discusses distance and adjacency. 
+Scale, aggregation, and distance are key concepts in spatial data analysis that can be difficult to come to grips with. This chapter first discusses scale and the related concepts of resolution, aggregation and zonation. The second part of the chapter discusses distance and adjacency. 
 
 
 ## Scale and resolution
 
-The term "scale" is tricky. In its narrow geographic sense, it is the the ratio of a distance on a (paper) map to the actual distance. So if a distance of 1 cm on map "A" represents 100 m in the real world, the map scale is 1/10,000 (1:10,000 or `r 1/10000`). If 1 cm on map "B" represents 10 km in the real world, the scale of that map is 1/1,000,000. The first map "A" would have relatively large scale (and high resolution) as compared to the second map "B", that would have a small scale (and low resolution). It follows that if the size maps "A" and "B" were the same, map "B" would represent a much larger area (would have a much larger "spatial extent"). For that reason, most people would refer to map "B" having a "larger scale". That is technically wrong, but there is not much point in fighting that, and it is simply best to avoid the term "scale", and certainly "small scale" and "large scale", because that technically means the opposite of what most people think. *If* you want to use these terms, you should probably use them how they are commonly understood; unless you are among cartographers, of course. 
+The term "scale" is tricky. In its narrow geographic sense, it is the ratio of a distance on a (paper) map to the actual distance. So if a distance of 1 cm on map "A" represents 100 m in the real world, the map scale is 1/10,000 (1:10,000 or `r 1/10000`). If 1 cm on map "B" represents 10 km in the real world, the scale of that map is 1/1,000,000. The first map "A" would have a relatively large scale (and high resolution) as compared to the second map "B", that would have a small scale (and low resolution). It follows that if the size of maps "A" and "B" were the same, map "B" would represent a much larger area (would have a much larger "spatial extent"). For that reason, most people would refer to map "B" as having a "larger scale". That is technically wrong, but there is not much point in fighting that, and it is simply best to avoid the term "scale", and certainly "small scale" and "large scale", because that technically means the opposite of what most people think. *If* you want to use these terms, you should probably use them how they are commonly understood; unless you are among cartographers, of course. 
 
-Now that mapping has become a computer based activity, scale is even more treacherous. You can use the same data to make maps of different sizes. These would all have a different scale. With digital data, we are more interested in the "inherent" or "measurement" scale of the data. This is sometimes referred to as "grain" but I use "(spatial) resolution". In the case of raster data the notion of resolution is straightforward: it is the size of the cells. For vector data resolution is not as well defined, and it can vary largely within a data set, but you can think of it as the average distance between the nodes (coordinate pairs) of the lines or polygons. Point data do not have a resolution, unless cases that are within a certain distance of each other are merged into a single point (the actual geographic objects represented by points, actually do cover some area; so the actual average size of those areas could also be a measure of interest, but it typically is not). 
+Now that mapping has become a computer based activity, scale is even more treacherous. You can use the same data to make maps of different sizes. These would all have a different scale. With digital data, we are more interested in the "inherent" or "measurement" scale of the data. This is sometimes referred to as "grain" but I use "(spatial) resolution". In the case of raster data the notion of resolution is straightforward: it is the size of the cells. For vector data resolution is not as well defined, and it can vary largely within a data set, but you can think of it as the average distance between the nodes (coordinate pairs) of the lines or polygons. Point data do not have a resolution, unless cases that are within a certain distance of each other are merged into a single point (the geographic objects represented by points actually do cover some area; so the average size of those areas could also be a measure of interest, but it typically is not). 
 
-In the digital world it is easy to create a "false resolution", either by dividing raster cells into 4 or more smaller cells, or by adding nodes in-between nodes of polygons. Imagine having polygons with soils data for a country. Let's say that these polygons cover, on average, an area of 100 * 100 = 10,000 km^2^. You can transfer the soil properties associated with each polygon, e.g. pH, to a raster with 1 km^2^ spatial resolution; and now might (incorrectly) say that you have a 1 km^2^ spatial resolution soils map. So we need to distinguish the resolution of the representation (data) and the resolution of the measurements or estimates. The lowest of the two is the one that matters.
+In the digital world it is easy to create a "false resolution", either by dividing raster cells into 4 or more smaller cells, or by adding nodes in-between nodes of polygons. Imagine having polygons with soils data for a country. Let's say that these polygons cover, on average, an area of 100 * 100 = 10,000 km^2^. You can transfer the soil properties associated with each polygon, e.g. pH, to a raster with 1 km^2^ spatial resolution; and you might now (incorrectly) say that you have a 1 km^2^ spatial resolution soils map. So we need to distinguish the resolution of the representation (data) and the resolution of the measurements or estimates. The lowest of the two is the one that matters.
 
 Why does scale/resolution matter? 
 
-First of all, different processes have different spatial and temporal scales at which they operate [Levin, 1992](http://www.esa.org/history/Awards/papers/Levin_SA_MA.pdf) --- in this context, scale refers both to "extent" and "resolution". Processes that operate over a larger extent (e.g., a forest) can be studied at a larger resolution (trees) whereas processes that operate over a smaller extent (e.g. a tree) may need to be studied at the level of leaves. 
+First of all, different processes have different spatial and temporal scales at which they operate ([Levin, 1992](https://doi.org/10.2307/1941447)) --- in this context, scale refers both to "extent" and "resolution". Processes that operate over a larger extent (e.g., a forest) can be studied at a larger resolution (trees) whereas processes that operate over a smaller extent (e.g. a tree) may need to be studied at the level of leaves. 
 
-From a practical perspective: it affects our estimates of length and size. For example if you wanted to know the length of the coastline of Britain, you could use the length of spatial dataset representing that coastline. You could get rather different numbers depending on the data set used. The higher the resolution of the spatial data, the longer the coastline would appear to be. This is not just a problem of the representation (the data), also at a theoretical level, one can argue that the length of the coastline is not defined, as it becomes infinite if your resolution approaches zero. This is illustrated [here](http://rspatial.org/cases/2-coastline.html)
+From a practical perspective: it affects our estimates of length and size. For example if you wanted to know the length of the coastline of Britain, you could use the length of a spatial dataset representing that coastline. You could get rather different numbers depending on the data set used. The higher the resolution of the spatial data, the longer the coastline would appear to be. This is not just a problem of the representation (the data). Also at a theoretical level, one can argue that the length of the coastline is not defined, as it becomes infinite if your resolution approaches zero. This is illustrated [here](../cases/2-coastline.html).
 
 Resolution also affects our understanding of relationships between variables of interest. In terms of data collection this means that we want data to be at the highest spatial (and temporal) resolution possible (affordable). We can *aggregate* our data to lower resolutions, but it is not nearly as easy, or even impossible to correctly *disaggregate* ("downscale") data to a higher resolution. 
 
 
 ## Zonation 
 
-Geographic data are often aggregated by zones. While we would like to have data at the most granular level that is possible or meanigful (individuals, households, plots, sites), reality is that we often can only get data that is aggregated. Rather than having data for individuals, we may have mean values for all inhabitants of a census district. Data on population, disease, income, or crop yield, is typically available for entire countries, for a number of sub-national units (e.g. provinces), or a set of raster cells. 
+Geographic data are often aggregated by zones. While we would like to have data at the most granular level that is possible or meaningful (individuals, households, plots, sites), reality is that we often can only get data that are aggregated. Rather than having data for individuals, we may have mean values for all inhabitants of a census district. Data on population, disease, income, or crop yield, is typically available for entire countries, for a number of sub-national units (e.g. provinces), or a set of raster cells. 
 
 The areas used to aggregate data are arbitrary (at least relative to the data of interest). The way the borders of the areas are drawn (how large, what shape, where) can strongly affect the patterns we see and the outcome of data analysis. This is sometimes referred to as the "Modifiable Areal Unit Problem" (MAUP). The problem of analyzing aggregated data is referred to as "Ecological Inference". 
 
 To illustrate the effect of zonation and aggregation, I create a region with 1000 households. For each household we know where they live and what their annual income is. I then aggregate the data to a set of zones. 
 
-The income distribution data
+The income distribution data:
 ```{r}
 set.seed(0)
 xy <- cbind(x=runif(1000, 0, 100), y=runif(1000, 0, 100))
 income <- (runif(1000) * abs((xy[,1] - 50) * (xy[,2] - 50))) / 500
 ```
 
-Inspect the data, both spatially and non-spatially. The first two plots show that there are many poor people and a few rich people. The third that there is a clear spatial pattern in where the rich and the poor live.
+Inspect the data, both spatially and non-spatially. The first two plots show that there are many poor people and a few rich people. The third shows that there is a clear spatial pattern in where the rich and the poor live.
 
 ```{r incplot, fig.width=8, fig.height=4}
 par(mfrow=c(1,3), las=1)
@@ -100,7 +100,7 @@ It is not surprising to see that the smaller the regions get, the better the rea
 
 ```{r inchist}
 par(mfrow=c(1,3), las=1)
-hist(r4, col=rev(terrain.colors(10)), xlim=c(0,5), breaks=seq(0, 5, 0.5))
+hist(r4, main="", col=rev(terrain.colors(10)), xlim=c(0,5), breaks=seq(0, 5, 0.5))
 hist(r5, main="", col=rev(terrain.colors(10)), xlim=c(0,5), breaks=seq(0, 5, 0.5))
 hist(r6, main="", col=rev(terrain.colors(10)), xlim=c(0,5), breaks=seq(0, 5, 0.5))
 ```
@@ -108,16 +108,14 @@ hist(r6, main="", col=rev(terrain.colors(10)), xlim=c(0,5), breaks=seq(0, 5, 0.5
 
 ## Distance
 
-Distance is a numerical description of how far apart things are. It is the most fundamental concept in geography. After all, Waldo Tobler's First Law of Geography states that "everything is related to everything else, but near things are more related than distant things". But how far away are things? That is not always as easy a question as it seems. Of course we can compute distance "as the crow flies" but that is often not relevant. Perhaps you need to also consider national borders, mountains, or other barriers. The distance between A and B may even by asymetric, meaning that it the distance from A to B is not the same as from B to A (for example, the President of the United States can call me, but I cannot call him (or her)); or because you go faster when walking downhill than when waling uphill. 
+Distance is a numerical description of how far apart things are. It is the most fundamental concept in geography. After all, Waldo Tobler's First Law of Geography states that "everything is related to everything else, but near things are more related than distant things". But how far away are things? That is not always as easy a question as it seems. Of course we can compute distance "as the crow flies" but that is often not relevant. Perhaps you need to also consider national borders, mountains, or other barriers. The distance between A and B may even be asymmetric, meaning that the distance from A to B is not the same as from B to A (for example, the President of the United States can call me, but I cannot call him (or her)), or because you go faster when walking downhill than when walking uphill. 
 
 
 ### Distance matrix
 
 Distances are often described in a "distance matrix". In a distance matrix we have a number for the distance between all objects of interest. If the distance is symmetric, we only need to fill half the matrix. 
 
-Let's create a distance matrix from a set of points. We start with a set of points
- 
-Set up the data, using x-y coordinates for each point:
+Let's create a distance matrix from a set of points. Set up the data, using x-y coordinates for each point:
 ```{r}
 A <- c(40, 43)
 B <- c(101, 1)
@@ -153,39 +151,39 @@ D <- as.matrix(dis)
 round(D)
 ```
 
-Distance matrices are used in all kinds of non-geographical applications. For example, they are often used to create cluster diagrams (dendograms). 
+Distance matrices are used in all kinds of non-geographical applications. For example, they are often used to create cluster diagrams (dendrograms). 
 
-__Question 4__: *Show R code to make a cluster dendogram summarizing the distances between these six sites, and plot it. See* `?hclust`. 
+__Question 1__: *Show R code to make a cluster dendrogram summarizing the distances between these six sites, and plot it. See* `?hclust`. 
 
 
 ### Distance for longitude/latitude coordinates
 
-Now consider that the values in `pts` were coordinates in degrees (longitude/latitude). Then the cartesian distance as computed by the dist function would be incorrect. In that case we can use the pointDistance function from the `raster` package.
+Now consider that the values in `pts` were coordinates in degrees (longitude/latitude). Then the cartesian distance as computed by the `dist` function would be incorrect. In that case we can use the `distance` function from the `terra` package, with `lonlat=TRUE`.
 
 ```{r}
 gdis <- distance(pts, lonlat=TRUE)
 gdis
 ```
 
-__Question 5__: *What is the unit of the values in `gdis`?*
+__Question 2__: *What is the unit of the values in `gdis`?*
 
 
 ## Spatial influence
 
-An important step in spatial statistics and modelling is to get a measure of the spatial influence between geographic objects. This can be expressed as a function of adjacency or (inverse) distance, and is often expressed as a spatial weights matrix. Influence is of course very complex and cannot really be measured and it can be estimated in many ways. For example the influence between a set of polyongs (countries) can be expressed as having a shared border or not (being ajacent); as the "crow-fly" distance between their centroids;or as the lengths of a shared border, and in other ways. 
+An important step in spatial statistics and modelling is to get a measure of the spatial influence between geographic objects. This can be expressed as a function of adjacency or (inverse) distance, and is often expressed as a spatial weights matrix. Influence is of course very complex and cannot really be measured and it can be estimated in many ways. For example the influence between a set of polygons (countries) can be expressed as having a shared border or not (being adjacent); as the "crow-fly" distance between their centroids; or as the lengths of a shared border, and in other ways. 
 
 
 ### Adjacency
 
-Adjacency is an important concept in some spatial analysis. In some cases objects are considered ajacent when they "touch", e.g. neighboring countries. In can also be based on distance. This is the most common approach when analyzing point data.
+Adjacency is an important concept in some spatial analysis. In some cases objects are considered adjacent when they "touch", e.g. neighboring countries. It can also be based on distance. This is the most common approach when analyzing point data.
 
-We create an adjacency matrix for the point data analysed above. We define points as "ajacent" if they are within a distance of 50 from each other. Given that we have the distance matrix `D` this is easy to do.
+We create an adjacency matrix for the point data analysed above. We define points as "adjacent" if they are within a distance of 50 from each other. Given that we have the distance matrix `D` this is easy to do.
 ```{r}
 a <-  D < 50
 a
 ```
 
-In adjacency matrices the diagonal values are often set to `NA` (we do not consider a point to be adjacent to itself). And `TRUE/FALSE` values are commonly stored as `1/0` (this is equivalent, and we can make this change with a simple trick: multiplication with 1)
+In adjacency matrices the diagonal values are often set to `NA` (we do not consider a point to be adjacent to itself). And `TRUE/FALSE` values are commonly stored as `1/0` (this is equivalent, and we can make this change with a simple trick: multiplication with 1).
 
 ```{r}
 diag(a) <- NA
@@ -232,7 +230,7 @@ W <- 1 / D
 round(W, 4)
 ```
 
-Such as "spatial weights" matrix is often "row-normalized", such that the sum of weights for each row in the matrix is the same. First we get rid if the `Inf` values by changing them to `NA`. (Where did the `Inf` values come from?)
+Such a "spatial weights" matrix is often "row-normalized", such that the sum of weights for each row in the matrix is the same. First we get rid of the `Inf` values by changing them to `NA`. (Where did the `Inf` values come from?)
 
 ```{r}
 W[!is.finite(W)] <- NA
@@ -246,7 +244,7 @@ rtot <- rowSums(W, na.rm=TRUE)
 rtot
 ```
 
-And divide the rows by their totals and check if they row sums add up to 1.
+And divide the rows by their totals and check if the row sums add up to 1.
 ```{r}
 W <- W / rtot
 rowSums(W, na.rm=TRUE)
@@ -259,7 +257,7 @@ colSums(W, na.rm=TRUE)
 
 ### Spatial influence for polygons
 
-Above we looked at adjacency for a set of points. Here we look at it for polygons. The difference is that 
+Above we looked at adjacency for a set of points. Here we look at it for polygons. The difference is that polygons can be considered adjacent because they share a border ("rook's case") or at least one point on their borders ("queen's case"). We use the cantons of Luxembourg that come with the `terra` package.
 
 ```{r}
 p <- vect(system.file("ex/lux.shp", package="terra"))
@@ -280,7 +278,7 @@ i <- rowSums(wr)
 i
 ```
 
-Expresses as percentage
+Express as percentage
 ```{r}
 round(100 * table(i) / length(i), 1)
 ```
@@ -306,10 +304,18 @@ wd10 <- nearby(v, distance=10000)
 wd25 <- nearby(v, distance=25000)
 ```
 
-Nearest neighbors:
+Nearest neighbors. In this case `nearby` returns a matrix with a row for each polygon, and a column for each of the *k* neighbors.
 ```{r}
 k3 <- nearby(v, k=3)
 k6 <- nearby(v, k=6)
+head(k3)
+```
+
+To be able to plot these, we transform them to a two-column matrix with pairs (from, to), like the ones we created above.
+```{r}
+k3 <- cbind(from=k3[,1], to=as.vector(k3[,-1]))
+k6 <- cbind(from=k6[,1], to=as.vector(k6[,-1]))
+head(k3)
 ```
 
 And now we plot some using the `plotit` function. 
@@ -334,10 +340,34 @@ plotit(k3, "k=3")
 
 ## Raster based distance metrics
 
+With raster data, we can compute the distance from each cell to one or more objects. The result can be used, for example, as a predictor variable in a model. Here we use elevation data for Luxembourg, and the first centroid created above.
+
 ### distance
+
+The simplest case is the distance "as the crow flies". For longitude/latitude data, `distance` returns meters.
+
+```{r rdist, message=FALSE}
+elv <- rast(system.file("ex/elev.tif", package="terra"))
+start <- v[1]
+rd <- distance(elv, start)
+rd <- mask(rd, elv) / 1000
+plot(rd, main="distance (km)")
+points(start, pch=20, cex=2, col="red")
+```
 
 ### cost distance
 
+It is not equally easy to travel everywhere. We can express that with a "friction" (cost) surface, that has the cost of traveling one unit of distance (here meters) through each cell. The cost distance is the lowest accumulated cost of getting to a place. To illustrate this, we create a friction surface that increases with the slope of the terrain. The numbers used are arbitrary. The place to start from is indicated by setting the friction of that cell to a "target" value, zero in this case.
+
+```{r cdist, message=FALSE}
+slp <- terrain(elv, "slope")
+friction <- 1 + slp / 2
+friction[cellFromXY(friction, crds(start))] <- 0
+cd <- costDist(friction, target=0) / 1000
+plot(cd, main="cost distance")
+points(start, pch=20, cex=2, col="red")
+```
+
 ### resistance distance  
 
-
+The cost distance only considers the single best path. The "resistance distance" considers all possible paths between two places, by analogy with the flow of an electrical current through a network of resistors: the more alternative paths there are, the smaller the resistance distance. It is used, for example, in ecology, to study the connectivity between populations. See the `commuteDistance` function in the `gdistance` package.

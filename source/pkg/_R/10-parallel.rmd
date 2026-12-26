@@ -32,7 +32,7 @@ This is not a show stopper, and the next sections describe four strategies to wo
 `wrap()` converts a terra object into a regular R object (called `PackedSpatRaster`, `PackedSpatVector`, etc.) that holds the data and the
 metadata in plain R memory. Such packed objects can be sent to workers, or returned across `future` boundaries. On the worker side, `unwrap()` reconstructs a usable `SpatRaster` / `SpatVector`. The terra version of `saveRDS` writes such packed objects to disk.
 
-This example does the same thing four times, (not something you would want to do in practise!), in parallel.
+This example does the same thing four times (not something you would want to do in practice!), in parallel.
 
 ```{r, eval=FALSE}
 library(terra)
@@ -68,14 +68,16 @@ fname <- system.file("ex/elev.tif", package="terra")
 cl <- makeCluster(4)
 clusterEvalQ(cl, library(terra))
 
-results <- parLapply(cl, 1:4, function(i, f) {
-    r <- rast(f)                   # cheap: only metadata is loaded
+results <- parLapply(cl, 1:4, function(i, filename) {
+    r <- rast(filename)            # cheap: only metadata is loaded
     global(r, "mean", na.rm=TRUE)
-}, f = fname)
+}, filename = fname)
 
 stopCluster(cl)
 str(results)
 ```
+
+Note that you cannot use `f` as the name of the additional argument, because it would be (partially) matched to argument `fun` of `parLapply`.
 
 This pattern is clearly better than `wrap()` whenever:
 
@@ -101,14 +103,14 @@ minmax(r * 2)
 
 ```
 
-splits `r` into a small number of tiles, applies `fun` to each (with `window()` set under the hood, so no values are copied), writes every per-tile result to a temporary GeoTIFF, and returns a `SpatRaster` backed by a VRT that stitches those files together. No cell values cross the worker boundary; the parent process only sees filenames.
+This splits `r` into a small number of tiles, applies the function to each (with `window()` set under the hood, so no values are copied), writes every per-tile result to a temporary GeoTIFF, and returns a `SpatRaster` backed by a VRT that stitches those files together. No cell values cross the worker boundary; the parent process only sees filenames.
 
 ### Picking tiles automatically
 
 The default tile size is chosen to (a) align with the source's GDAL block size when one is reported, (b) fit `cores` workers concurrently inside `terraOptions("memfrac")` of free RAM, and (c) leave a few tiles per worker for load balancing. A larger number of `cores` therefore produces smaller tiles automatically:
 
 ```{r, eval=FALSE}
-out <- tile_apply(r, function(x) focal(x, w=21, fun="mean"), cores=8)
+out <- tile_apply(r, function(x) sqrt(x) * 10, cores=8)
 ```
 
 You can override the default by passing `tiles =` (a `SpatExtent`, a list of them, a 4-column matrix of extents, a template `SpatRaster`/`SpatVector`, or one or two integers giving rows/columns *per tile*); see `?getTileExtents`.
@@ -155,17 +157,18 @@ tiles <- getTileExtents(r, 50, buffer=5)
 cl <- makeCluster(4)
 clusterEvalQ(cl, library(terra))
 
-files <- parLapply(cl, asplit(tiles, 1), function(e, f) {
-    x <- rast(f)
-    window(x) <- ext(e)
+files <- parLapply(cl, asplit(tiles, 1), function(e, filename) {
+    x <- rast(filename)
+    window(x) <- ext(as.vector(e))
     out <- focal(x, w=11, fun="mean")
     fout <- tempfile(fileext=".tif")
     writeRaster(out, fout)
     fout
-}, f = fname)
-stopCluster(cl)
+}, filename = fname)
 
 result <- mosaic(sprc(lapply(files, rast)), fun="mean")  # blend the overlap
+# only stop the cluster now, because that removes the temporary files of the workers
+stopCluster(cl)
 ```
 
 
@@ -190,22 +193,25 @@ out <- rast(r)
 values(out) <- do.call(rbind, parts)
 ```
 
-For rasters that do *not* fit in memory the same idea applies, but you process one block at a time using terra's chunking machinery (`readStart` / `readValues` / `writeStart` / `writeValues` / `writeStop`). Each block read returns a numeric vector; you can dispatch that vector to a worker, receive the result, and write it straight to the output file. The workers never see a `SpatRaster`, only numbers.
+For rasters that do *not* fit in memory the same idea applies, but you process one block at a time using terra's chunking machinery (`readStart` / `readValues` / `writeStart` / `writeValues` / `writeStop`). Each block read returns a numeric vector; you can dispatch parts of that vector to the workers, receive the results, and write them straight to the output file. The workers never see a `SpatRaster`, only numbers.
 
 ```{r, eval=FALSE}
 r   <- rast("/data/big.tif")
 out <- rast(r)
 b   <- writeStart(out, "/data/big_out.tif", overwrite=TRUE)
 
-readStart(r); on.exit(readStop(r), add=TRUE)
+readStart(r)
 cl <- makeCluster(4)
-on.exit(stopCluster(cl), add=TRUE)
 
-# read all blocks, dispatch them in parallel, write the results in order
-blocks  <- lapply(seq_len(b$n), function(i) readValues(r, b$row[i], b$nrows[i]))
-results <- parLapply(cl, blocks, function(v) sqrt(v))
-for (i in seq_len(b$n)) writeValues(out, results[[i]], b$row[i], b$nrows[i])
+# read a block, split it over the workers, and write the result
+for (i in seq_len(b$n)) {
+    v <- readValues(r, b$row[i], b$nrows[i])
+    p <- parLapply(cl, clusterSplit(cl, v), function(x) sqrt(x))
+    writeValues(out, unlist(p), b$row[i], b$nrows[i])
+}
 writeStop(out)
+readStop(r)
+stopCluster(cl)
 ```
 
 This approach is attractive when:
@@ -223,7 +229,7 @@ Some functions that apply a user-supplied R function take a `cores` argument and
 
 
 ```{r, eval=FALSE}
-r <- rast(system.file("ex/elev.tif", package="terra"))
+r <- rast(system.file("ex/logo.tif", package="terra"))
 out <- app(r, fun=function(v) median(v, na.rm=TRUE), cores=4)
 ```
 
@@ -247,7 +253,7 @@ available at build time (which is the default on Windows and on most Linux distr
 
 ```{r, eval=FALSE}
 # is TBB available?
-terra:::.have_TBB()                 
+libVersion()
 
 # per call
 focal(r, w=21, fun="mean", wopt=list(parallel=TRUE))
@@ -257,13 +263,13 @@ terraOptions(parallel=TRUE)
 focal(r, w=21, fun="mean")          
 ```
 
-By default TBB schedules across all logical CPU cores. To cap the number of threads (for example to leave room for other processes, or to keep a forked worker from spawning hundreds of children), set the `threads` option. `threads = 0` (the default) means "no cap, use the TBB default". Any positive value caps the number of threads at that count. The option is honoured by every TBB-parallel kernel in terra and is also forwarded to GDAL's warp engine (`project()`, `resample()`, `warp()`).
+The `threads` option caps the number of threads that are used. The default is 16 (or the number of logical CPU cores if there are fewer). You can set it to a lower number, for example to leave room for other processes, or to keep a forked worker from spawning many children. `threads = 0` means "no cap, use all CPUs". The option is honoured by every TBB-parallel kernel in terra and is also forwarded to GDAL's warp engine (`project()` and `resample()`, if you use their argument `threads=TRUE`).
 
 ```{r, eval=FALSE}
 terraOptions(parallel=TRUE, threads=4)         # use at most 4 threads
 focal(r, w=21, fun="mean")                     # capped at 4
 
-terraOptions(threads=0)                        # back to "all CPUs"
+terraOptions(threads=0)                        # no cap, use all CPUs
 ```
 
 Functions that currently benefit from TBB include parts of `arith`, distance calculations on `SpatVector`, and `focal` with internal functions such as `mean` and `sum`. TBB has no per-call setup cost and shares the process memory, so it is the most efficient way to use multiple cores **on a single machine** for one operation. It can be combined with Strategy 2 or 3 to use multi-core processing across machines.
@@ -294,8 +300,7 @@ On an HPC system you typically combine **two levels** of parallelism:
   `future.batchtools`, MPI (via `Rmpi`/`pbdMPI`), or simply by partitioning input filenames or tiles across array jobs.
 - **Within node**: TBB (set `terraOptions(parallel=TRUE)` at the top of the worker script), `cores=` for user functions, and/or `tile_apply()` for tiled neighbourhood operations.
 
-The most reliable inter-node "serialization" of raster data is **the filename on a shared file system** (Lustre, NFS, GPFS, ...). Build the
-SpatRaster on each node from the path; never `wrap()` and ship raster values across the network if the file is reachable.
+The most reliable inter-node "serialization" of raster data is **the filename on a shared file system**. Build the SpatRaster on each node from the path; never `wrap()` and ship raster values across the network if the file is reachable.
 
 ```{r, eval=FALSE}
 # slurm_array.R, dispatched as one task per tile

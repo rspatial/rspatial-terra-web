@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This handout accompanies Chapter 8 in [O'Sullivan and Unwin (2010)](http://www.wiley.com/WileyCDA/WileyTitle/productCd-0470288574.html). 
+This handout accompanies Chapter 8 in [O'Sullivan and Unwin (2010)](https://www.wiley.com/en-us/Geographic+Information+Analysis%2C+2nd+Edition-p-9780470288573). 
 
 ## LISA
 
@@ -23,19 +23,19 @@ Now compute the spatial weights. You can try other ways (e.g. `relation="touches
 w <- relate(auck, relation="rook")
 ``` 
 
-Compute the Getis *Gi*
+Compute the Getis *Gi*.
 
 ```{r, loca2}
 Gi <- autocor(auck$TB, w, "Gi")
 head(Gi)
 ```
 
-And make a map
+And make a map.
 
 ```{r, loca3, fig.height=4}
 grays <- rev(gray(seq(0,1,.2)))
 auck$Gi <- Gi
-plot(auck, "Gi", col=grays)
+plot(auck, "Gi", main="Gi", col=grays, mar=c(3.1, 3.1, 2.1, 7.1))
 ```
 
 Now on to the `Gi*` by including the focal area in the computation.
@@ -44,28 +44,28 @@ Now on to the `Gi*` by including the focal area in the computation.
 #include "self"
 diag(w) <- TRUE
 auck$Gistar <- autocor(auck$TB, w, "Gi*")
-plot(auck, "Gistar", main="Gi*", col=grays)
+plot(auck, "Gistar", main="Gi*", col=grays, mar=c(3.1, 3.1, 2.1, 7.1))
 ```
 
 This looks very similar to the local average, which we compute below.
 
 ```{r, loca6, fig.height=4}
 auck$loc_mean <- apply(w, 1, function(i) mean(auck$TB[i]))
-plot(auck, "loc_mean", main="Local mean", col=grays)
+plot(auck, "loc_mean", main="Local mean", col=grays, mar=c(3.1, 3.1, 2.1, 7.1))
 ```
 
-The local Moran *Ii* has not been implemented in `terra`, but we can use `spdep` (a package that if focussed on these type of statistics and on spatial regression). 
+The local Moran *Ii* has not been implemented in `terra`, but we can use `spdep` (a package that is focused on this type of statistics and on spatial regression). 
 
 ```{r, loca8, message=FALSE, fig.height=4}
 library(spdep)
 sfauck <- sf::st_as_sf(auck)
 wr <- poly2nb(sfauck, row.names=sfauck$Id, queen=FALSE)
 lstw <- nb2listw(wr, style="B")
-auck$Ii <- localmoran(auck$TB, lstw)
-plot(auck, "Ii", main="Local Moran", col=grays)
+auck$Ii <- localmoran(auck$TB, lstw)[, "Ii"]
+plot(auck, "Ii", main="Local Moran", col=grays, mar=c(3.1, 3.1, 2.1, 7.1))
 ```
 
-In the above I followed the book by useing the raw count data. Howwever, it would be more approproate to use disease density instead. You can compute that like this:
+In the above I followed the book by using the raw count data. However, it would be more appropriate to use disease density instead. You can compute that like this:
 
 ```{r}
 auck$TBdens <- 10000 * auck$TB / expanse(auck)
@@ -88,18 +88,18 @@ plot(cts)
 points(p[,c("LONG", "LAT")], col="red", pch=20)
 ```
 
-Compute annual average precipitation
+Compute average annual precipitation.
 ```{r, loca11}
 p$pan <- rowSums(p[,6:17])
 ```
 
-Global regression model
+Global regression model.
 ```{r, loca12}
 m <- lm(pan ~ ALT, data=p)
 m
 ```
 
-Create `sf` objects with a planar crs.
+Create `sf` objects with a planar CRS.
 
 ```{r, loca13}
 alb <- "+proj=aea +lat_1=34 +lat_2=40.5 +lat_0=0 +lon_0=-120 +x_0=0 +y_0=-4000000 +datum=WGS84"
@@ -110,9 +110,9 @@ vctst <- terra::project(cts, alb)
 ctst <- sf::st_as_sf(vctst)
 ```
 
-Get the optimal bandwidth
+Get the optimal bandwidth.
 ```{r, loca14}
-library( spgwr )
+library(spgwr)
 bw <- gwr.sel(pan ~ ALT, crds(sp), data=spsf)
 bw
 ``` 
@@ -125,7 +125,7 @@ newpts <- geom(as.points(r))[, c("x", "y")]
 ```
 
 
-Run the `gwr` function
+Run the `gwr` function.
 ```{r, loca17}
 g <- gwr(pan ~ ALT, crds(sp), data=spsf, bandwidth=bw, fit.points=newpts[, 1:2])
 g
@@ -142,4 +142,4 @@ names(s) <- c("intercept", "slope")
 plot(s)
 ```
 
-See [this page](http://rspatial.org/terra/analysis/6-local_regression.html) for a more detailed example of geographically weighted regression.
+See [this page](../analysis/6-local_regression.html) for a more detailed example of geographically weighted regression.

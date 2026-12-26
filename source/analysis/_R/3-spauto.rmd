@@ -8,13 +8,13 @@ editor_options:
 
 ## Introduction
 
-Spatial autocorrelation is an important concept in spatial statistics. It is a both a nuisance, as it complicates statistical tests, and a feature, as it allows for spatial interpolation. Its computation and properties are often misunderstood. This chapter discusses what it is, and how statistics describing it can be computed. 
+Spatial autocorrelation is an important concept in spatial statistics. It is both a nuisance, as it complicates statistical tests, and a feature, as it allows for spatial interpolation. Its computation and properties are often misunderstood. This chapter discusses what it is, and how statistics describing it can be computed. 
 
 Autocorrelation (whether spatial or not) is a measure of similarity (correlation) between nearby observations. To understand spatial autocorrelation, it helps to first consider temporal autocorrelation. 
 
 ### Temporal autocorrelation
 
-If you measure something about the same object over time, for example a persons weight or wealth, it is likely that two observations that are close to each other in time are also similar in measurement. Say that over a couple of years your weight went from 50 to 80 kg. It is unlikely that it was 60 kg one day, 50 kg the next and 80 the day after that. Rather it probably went up gradually, with the occasional tapering off, or even reverse in direction. The same may be true with your bank account, but that may also have a marked monthly trend. To measure the degree of association over time, we can compute the correlation of each observation with the next observation. 
+If you measure something about the same object over time, for example a person's weight or wealth, it is likely that two observations that are close to each other in time are also similar in measurement. Say that over a couple of years your weight went from 50 to 80 kg. It is unlikely that it was 60 kg one day, 50 kg the next and 80 kg the day after that. Rather it probably went up gradually, with the occasional tapering off, or even reverse in direction. The same may be true with your bank account, but that may also have a marked monthly trend. To measure the degree of association over time, we can compute the correlation of each observation with the next observation. 
 
 Let `d` be a vector of daily observations. 
 ```{r}
@@ -28,7 +28,7 @@ Compute auto-correlation.
 ```{r, autocor1}
 a <- d[-length(d)]
 b <- d[-1]
-plot(a, b, xlab='t', ylab='t-1')
+plot(a, b, xlab='t-1', ylab='t')
 cor(a, b)
 ```
 
@@ -41,11 +41,11 @@ d <- sort(d)
 d
 a <- d[-length(d)]
 b <- d[-1]
-plot(a, b, xlab='t', ylab='t-1')
+plot(a, b, xlab='t-1', ylab='t')
 cor(a, b)
 ```
 
-The `acf` function shows autocorrelation [computed in a slightly different way](http://stats.stackexchange.com/questions/10947/formula-for-autocorrelation-in-r-vs-excel) for several lags (it is 1 to each point it self, very high when comparing with the nearest neighbour, and than tapering off).
+The `acf` function shows autocorrelation [computed in a slightly different way](https://stats.stackexchange.com/questions/10947/formula-for-autocorrelation-in-r-vs-excel) for several lags (it is 1 when comparing each point with itself, very high when comparing with the nearest neighbour, and then tapering off).
 
 ```{r, acfplot}
 acf(d)
@@ -55,7 +55,7 @@ acf(d)
 
 The concept of *spatial* autocorrelation is an extension of temporal autocorrelation. It is a bit more complicated though. Time is one-dimensional, and only goes in one direction, ever forward. Spatial objects have (at least) two dimensions and complex shapes, and it may not be obvious how to determine what is "near". 
 
-Measures of spatial autocorrelation describe the degree two which observations (values) at spatial locations (whether they are points, areas, or raster cells), are similar to each other. So we need two things: observations and locations.
+Measures of spatial autocorrelation describe the degree to which observations (values) at spatial locations (whether they are points, areas, or raster cells) are similar to each other. So we need two things: observations and locations.
 
 Spatial autocorrelation in a variable can be exogenous (it is caused by another spatially autocorrelated variable, e.g. rainfall) or endogenous (it is caused by the process at play, e.g. the spread of a disease).
 
@@ -74,9 +74,9 @@ p$value <- c(10, 6, 4, 11, 6)
 as.data.frame(p)
 ``` 
 
-Let's say we are interested in spatial autocorrelation in variable "AREA". If there were spatial autocorrelation, regions of a similar size would be spatially clustered. 
+Let's say we are interested in spatial autocorrelation in variable "value". If there were spatial autocorrelation, regions with similar values would be spatially clustered. 
 
-Here is a plot of the polygons. I use the `coordinates` function to get the centroids of the polygons to place the labels.
+Here is a plot of the polygons. I use the `centroids` function to get the centroids of the polygons to place the labels.
 
 ```{r, autocor3}
 par(mai=c(0,0,0,0))
@@ -89,7 +89,7 @@ text(p, 'ID_2', cex=1.5)
 
 ## Adjacent polygons
 
-Now we need to determine which polygons are "near", and how to quantify that. Here we'll use adjacency as criterion. To find adjacent polygons, we can use package 'spdep'.
+Now we need to determine which polygons are "near", and how to quantify that. Here we'll use adjacency as criterion. To find adjacent polygons, we can use the `adjacent` function.
 
 ```{r, message=FALSE}
 w <- adjacent(p, symmetrical=TRUE)
@@ -97,7 +97,13 @@ class(w)
 head(w)
 ```
 
-`summary(w)` tells us something about the neighborhood. The average number of neighbors (adjacent polygons) is 2.8, 3 polygons have 2 neighbors and 1 has 4 neighbors (which one is that?). 
+We can count the number of neighbors (adjacent polygons) of each polygon. The average is 2.8. Two polygons have 2 neighbors, two have 3 neighbors, and one has 4 neighbors (which one is that?). 
+
+```{r}
+nneighbors <- table(w)
+nneighbors
+mean(nneighbors)
+```
 
 Let's have a look at `w`.
 
@@ -106,7 +112,7 @@ Let's have a look at `w`.
 w
 ``` 
 
-__Question 1__:*Explain the meaning of the values returned by w*
+__Question 1__: *Explain the meaning of the values in* `w`.
 
 
 Plot the links between the polygons.
@@ -127,7 +133,7 @@ wm
 
 ## Compute Moran's *I*
 
-Now let's compute Moran's index of spatial autocorrelation 
+Now let's compute Moran's index of spatial autocorrelation.
 
 
 $$
@@ -136,12 +142,12 @@ $$
 
 Yes, that looks impressive. But it is not much more than an expanded version of the formula to compute the correlation coefficient. The main thing that was added is the spatial weights matrix. 
 
-The number of observations
+The number of observations:
 ```{r}
 n <- length(p)
 ``` 
 
-Get 'y' and 'ybar' (the mean value of y)
+Get `y` and `ybar` (the mean value of `y`).
 
 ```{r}
 y <- p$value
@@ -153,7 +159,7 @@ $$
 (y_i - \bar{y})(y_j - \bar{y}) 
 $$ 
 
-That is, (yi-ybar)(yj-ybar) for all pairs. I show two methods to get that.
+That is, `(yi-ybar)(yj-ybar)` for all pairs. I show two methods to get that.
 
 
 Method 1:
@@ -210,14 +216,14 @@ MI <- vr * sw
 MI
 ``` 
 
-This is a simple (but crude) way to estimate the expected value of Moran's *I*. That is, the value you would get in the absence of spatial autocorelation (if the data were spatially random). Of course you never really expect that, but that is how we do it in statistics. Note that the expected value approaches zero if *n* becomes large, but that it is not quite zero for small values of *n*.
+This is a simple (but crude) way to estimate the expected value of Moran's *I*. That is, the value you would get in the absence of spatial autocorrelation (if the data were spatially random). Of course you never really expect that, but that is how we do it in statistics. Note that the expected value approaches zero if *n* becomes large, but that it is not quite zero for small values of *n*.
 ```{r}
 EI <- -1/(n-1)
 EI
 ``` 
 
 
-After doing this 'by hand', now let's use the spdep package to compute Moran's *I* and do a significance test. To do this we first need to create a spatial weights matrix  
+After doing this 'by hand', now let's use the `terra` package to compute Moran's *I* and do a significance test. To do this we first need to create a spatial weights matrix.
 ```{r}
 ww <-  adjacent(p, "queen", pairs=FALSE)
 ww
@@ -230,14 +236,16 @@ ac <- autocor(p$value, ww, "moran")
 ac
 ``` 
 
-We can test for significance using Monte Carlo simulation. That is the preferred method (in fact, the only good method). The way it works that the values are randomly assigned to the polygons, and the Moran's *I* is computed. This is repeated several times to establish a distribution of expected values. The observed value of Moran's *I* is then compared with the simulated distribution to see how likely it is that the observed values could be considered a random draw.
+We can test for significance using Monte Carlo simulation. That is the preferred method (in fact, the only good method). The way it works is that the values are randomly assigned to the polygons, and Moran's *I* is computed. This is repeated many times to establish a distribution of expected values. The observed value of Moran's *I* is then compared with the simulated distribution to see how likely it is that the observed values could be considered a random draw.
 
 ```{r}
+set.seed(0)
 m <- sapply(1:99, function(i) {
 	autocor(sample(p$value), ww, "moran")
 })
 hist(m)
-pval <- sum(m >= ac) / 100
+# the observed value is included as one of the 100 cases
+pval <- (sum(m >= ac) + 1) / 100
 pval
 ``` 
 
@@ -272,8 +280,8 @@ Finally, the plot.
 plot(ams, pch=20, col="red", cex=2)
 reg <- lm(ams[,2] ~ ams[,1])
 abline(reg, lwd=2)
-abline(h=mean(ams[,2]), lt=2)
-abline(v=ybar, lt=2)
+abline(h=mean(ams[,2]), lty=2)
+abline(v=ybar, lty=2)
 ``` 
 
 Note that the slope of the regression line:
