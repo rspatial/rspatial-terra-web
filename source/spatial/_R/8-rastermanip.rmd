@@ -344,13 +344,57 @@ There are a number of distance related functions. For example, you can compute t
 
 ### Spatial configuration
 
-`patches` identifies groups of cells that are connected. `boundaries` identifies edges, that is, transitions between cell values. `cellSize` computes the size of each grid cell. This may be useful to, e.g. compute the area covered by a certain class on a longitude/latitude raster. 
+Several functions examine the spatial arrangement and size of groups of cells on a `SpatRaster`. `patches` identifies contiguous groups (clumps) of non-`NA` cells. By default, cells are considered connected when they share an edge (`directions=4`, Rook's case); setting `directions=8` (Queen's case) also connects cells that touch at corners. You can also treat zeros as background (`zeroAsNA=TRUE`) or separate patches by cell value (`values=TRUE`).
 
-```{r, raster-7}
-r <- rast(nrow=45, ncol=90)
-values(r) <- round(runif(ncell(r))*3)
-a <- cellSize(r)
-zonal(a, r, "sum")
+Below we select areas above 400 m in the Luxembourg elevation raster and identify their patches.
+
+```{r, raster-7a}
+r <- rast(system.file("ex/elev.tif", package="terra"))
+x <- ifel(r > 400, 1, NA)
+p <- patches(x)
+p8 <- patches(x, directions=8)
+nrow(freq(p))
+nrow(freq(p8))
+```
+
+`boundaries` identifies edges, that is, transitions between cell values. By default (`classes=FALSE`), it marks cells at the border between non-`NA` and `NA` cells (`1` for boundary cells, `0` for interior cells). Setting `inner=FALSE` returns the outer boundary (the adjacent `NA` cells) instead, and setting `classes=TRUE` detects transitions between all distinct classes on a classified raster.
+
+```{r, raster-7b, fig.width=9, fig.height=4}
+b <- boundaries(x)
+par(mfrow=c(1, 2))
+plot(p, type="classes", main="Patches (4 directions)", legend=FALSE)
+plot(b, type="classes", main="Boundaries (inner)")
+```
+
+`cellSize` computes the surface area of each grid cell. This is particularly important for longitude/latitude rasters (and non-equal-area projections), where cell area varies with latitude so cell counts are not proportional to area. Combining `cellSize` with `zonal` sums the cell areas by zone, class, or patch. For example, we can compute the area (in km²) of each patch in `p`:
+
+```{r, raster-7c}
+a <- cellSize(p, unit="km")
+pa <- zonal(a, p, "sum")
+head(pa)
+```
+
+With `as.raster=TRUE`, `zonal` maps the patch areas back onto the raster cells, which makes it easy to filter out small patches:
+
+```{r, raster-7d, fig.width=9, fig.height=4}
+az <- zonal(a, p, "sum", as.raster=TRUE)
+big <- ifel(az >= 10, p, NA)
+par(mfrow=c(1, 2))
+plot(az, main="Patch area (km2)")
+plot(big, type="classes", main="Patches >= 10 km2")
+```
+
+To get the total area per class or patch directly without creating an intermediate `cellSize` raster, you can also use `expanse` with `byValue=TRUE`:
+
+```{r, raster-7e}
+head(expanse(p, unit="km", byValue=TRUE))
+```
+
+For a classified raster with multiple classes, `boundaries(..., classes=TRUE)` and `expanse(..., byValue=TRUE)` work the same way:
+
+```{r, raster-7f}
+rc <- classify(r, c(0, 300, 400, 600))
+expanse(rc, unit="km", byValue=TRUE)
 ```
 
 ### Predictions
