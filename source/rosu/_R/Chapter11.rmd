@@ -7,7 +7,7 @@ editor_options:
 
 ## Introduction
 
-This document shows some example *R* code to do "overlays" and associated spatial data manipulation to accompany Chapter 11 in [O'Sullivan and Unwin (2010)](http://www.wiley.com/WileyCDA/WileyTitle/productCd-0470288574.html). You have already seen many of this type of data manipulation in previous labs. And we have done perhaps more advanced things using regression type models (including LDA and RandomForest). This chapter is very much a review of what you have already seen: basic spatial data operations with *R*. 
+This document shows some example *R* code to do "overlays" and associated spatial data manipulation to accompany Chapter 11 in [O'Sullivan and Unwin (2010)](https://www.wiley.com/en-us/Geographic+Information+Analysis%2C+2nd+Edition-p-9780470288573). You have already seen many of these types of data manipulation in previous chapters. And we have done perhaps more advanced things using regression type models (including LDA and RandomForest). This chapter is very much a review of what you have already seen: basic spatial data operations with *R*. 
 
 ### Get the data
 
@@ -58,7 +58,7 @@ crs(rail, TRUE)
 crs(city, TRUE)
 ```
 
-Ay, we are dealing with two different coordinate reference systems (projections)! Let's settle for yet another one: Teale Albers. This is a short name for the "Albers Equal Area projection with parameters suitable for California". This particular set of parameters was used by an California State organization called the Teale Data Center, hence the name.
+Ay, we are dealing with two different coordinate reference systems (projections)! Let's settle for yet another one: Teale Albers. This is a short name for the "Albers Equal Area projection with parameters suitable for California". This particular set of parameters was used by a California State organization called the Teale Data Center, hence the name.
 
 ```{r}
 TA <- "+proj=aea +lat_1=34 +lat_2=40.5 +lat_0=0 +lon_0=-120 +x_0=0 +y_0=-4000000 +datum=WGS84 +units=m"
@@ -76,7 +76,7 @@ i <- which(relate(davis, countiesTA, "intersects"))
 countiesTA$NAME[i]
 ```
 
-An alternative approach is to intersect the two polygon SpatVectors
+An alternative approach is to intersect the two polygon SpatVectors.
 
 ```{r, over5}
 i <- intersect(cityTA, countiesTA)
@@ -89,13 +89,13 @@ plot(yoloTA, add=TRUE, border='red', lwd=3)
 
 Our data suggest that we have a little sliver of Davis inside of Solano county (the county to the south of Yolo) --- but that is probably not correct. At least it would seem likely that the boundaries may be the same in reality. 
 
-Otherwise, everything looks OK. Now we can intersect rail and city, and make a buffer. 
+Otherwise, everything looks OK. Now we can intersect rail and city, and make a buffer.
 
 ```{r}
 davis_rail <- intersect(railTA, cityTA)
 ```
 
-Compute a 500 meter buffer around railroad inside Davis:
+Compute a 500 meter buffer around the railroads inside Davis:
 
 ```{r, over10}
 buf <- buffer(railTA, width=500)
@@ -173,7 +173,7 @@ dp <- dp[order(dp$distance), ]
 
 plot(d)
 plot(parksTA, add=TRUE)
-plot(railTA, add=T, col="blue", lty=2)
+plot(railTA, add=TRUE, col="blue", lty=2)
 ```
 
 
@@ -193,13 +193,13 @@ To keep the polygons within Davis.
 ```{r, over18, fig.width=8}
 vc <- intersect(v, cityTA)
 plot(vc, border="red")
-plot(parksTA, add=T, col="green")
+plot(parksTA, add=TRUE, col="green")
 ``` 
   
 
 ## Raster data
 
-raster data can be read with the `rast` method. See the terra package for more details
+Raster data can be read with the `rast` method. See the `terra` package for more details.
 
 
 ```{r}
@@ -213,7 +213,8 @@ Now extract elevation data for Yolo county.
 
 ```{r, over24}
 v <- extract(alt, yolo)
-hist(unlist(v), main="Elevation in Yolo county")
+# the first column has the polygon ID
+hist(v[,2], main="Elevation in Yolo county", xlab="Elevation (m)")
 ```
 
 
@@ -229,17 +230,17 @@ ymask <- mask(yalt, yolo)
 summary(ymask)
 
 plot(ymask)
-plot(yolo, add=T)
+plot(yolo, add=TRUE)
 ```
 
-You can also get values (query) by clicking on the map (use `click(alt)`) 
+You can also get values (query) by clicking on the map (use `click(alt)`).
 
 
 ## Exercise
 
-We want to travel by train in Yolo county and we want to get as close as possible to a hilly area; whenever we get there we'll jump from the train. It turns out that the railroad tracks are not all connected, we will ignore that inconvenience. 
+We want to travel by train in Yolo county and we want to get as close as possible to a hilly area; whenever we get there we'll jump off the train. It turns out that the railroad tracks are not all connected; we will ignore that inconvenience. 
 
-Define "hilly" as some vague notion of a combination of high elevation and slope (in degrees). Use some of the functions you have seen above, as well as function 'distance' to create a plot of distance from the railroad against hillyness. Make a map to illustrate the result, showing where you get off the train, where you go to, and what the elevation and slope profile would be if you follow the shortest (as the crow flies) path.
+Define "hilly" as some vague notion of a combination of high elevation and slope (in degrees). Use some of the functions you have seen above, as well as function 'distance' to create a plot of distance from the railroad against hilliness. Make a map to illustrate the result, showing where you get off the train, where you go to, and what the elevation and slope profile would be if you follow the shortest (as the crow flies) path.
 
 Bonus: use the `costDist` function to find the least-cost path between these two points (assign a cost to slope, perhaps using Tobler's hiking function).
 

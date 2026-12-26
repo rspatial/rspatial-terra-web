@@ -1,19 +1,19 @@
 # Data preparation
 
-A very large part of research work can consist of data gathering, cleaning, combining and formatting. You may spend much more time on data preparation than on analysis, modeling or visualization. R provides some tools to make this process easier; but doing this well also requires that you carefully consider your options. See [Wickham (2014)](http://www.jstatsoft.org/article/view/v059i10/) for a discussion. Two very important functions in this context are `reshape` and `merge`. Sorting of data can also be helpful. 
+A very large part of research work can consist of data gathering, cleaning, combining and formatting. You may spend much more time on data preparation than on analysis, modeling or visualization. R provides some tools to make this process easier; but doing this well also requires that you carefully consider your options. See [Wickham (2014)](https://www.jstatsoft.org/article/view/v059i10/) for a discussion. Two very important functions in this context are `reshape` and `merge`. Sorting of data can also be helpful. 
 
 ## reshape
 
-`reshape` allows you to rearrange data from a *wide* to a *long* form and vice versa. This can be a very important step to simplify data analysis. In the *wide* form, each variable is a column and each case (e.g. individual) is a singe row. This is the common 'spreadsheet' approach. In the *long* form there is column that indicates the variable name and a column that has its value. Other columns identify the cases, and these can be repeated many times. The long form can be much easier for use in data analysis than the wide form. In many cases you may want to go from one form to the other and back.
+`reshape` allows you to rearrange data from a *wide* to a *long* form and vice versa. This can be a very important step to simplify data analysis. In the *wide* form, each variable is a column and each case (e.g. individual) is a single row. This is the common 'spreadsheet' approach. In the *long* form there is a column that indicates the variable name and a column that has its value. Other columns identify the cases, and these can be repeated many times. The long form can be much easier for use in data analysis than the wide form. In many cases you may want to go from one form to the other and back.
 
-The function to go between *wide* and *long* form is called `reshape`. Unfortunately `reshape` is rather difficult to use. There is only one function to go from wide to long and vice versa, creating confusion about what arguments to use when. It is also poorly documented, and its error messages are bewildering. (There is a package called `reshape` that you can use instead. But in this Introduction I want to stick with base R idiom.)
+The function to go between *wide* and *long* form is called `reshape`. Unfortunately `reshape` is rather difficult to use. There is only one function to go from wide to long and vice versa, creating confusion about what arguments to use when. Its error messages can also be bewildering. Recent versions of *R* come with a document that explains it well; you can open it with `vignette("reshape")`. (There is a package called `reshape` that you can use instead. But in this Introduction I want to stick with base R idiom.)
 
-There is a good example of how to use reshape [here](http://www.ats.ucla.edu/stat/r/faq/reshape.htm). And I will re-use that and expand on it.
+There is a good example of how to use `reshape` [here](https://stats.oarc.ucla.edu/r/faq/how-can-i-reshape-my-data-in-r/). I will re-use that and expand on it.
 
 
 ### wide to long 
 
-Get some example data on student's performance in different subjects. Note how you can read a text on a web server (http address).
+Get some example data on students' performance in different subjects. Note how you can read a text file on a web server (http address).
 
 ```{r}
 dd <- read.csv('https://stats.idre.ucla.edu/stat/data/hsb2.csv')
@@ -29,7 +29,7 @@ x <- reshape(d, varying=wvars, v.names="score", direction = "long")
 x
 ```
 
-`x` has two new variables "time", and "score". As you can see, "score" has the values for "write" and "math" in the `d`. The "time" variable identifies which is which. "write" is identified with a 1, and "math" is identified with a 2. To have clear labels rather than such numbers, you can use the `times` argument; and add the `timevar` argument to rename "time" to something more meaningful. Note that the argument names are based on the idea that the data refer to different measurements over time. But this is not always the case.  
+`x` has two new variables "time", and "score". As you can see, "score" has the values for "write" and "math" in `d`. The "time" variable identifies which is which. "write" is identified with a 1, and "math" is identified with a 2. To have clear labels rather than such numbers, you can use the `times` argument; and add the `timevar` argument to rename "time" to something more meaningful. Note that the argument names are based on the idea that the data refer to different measurements over time. But this is not always the case.  
 
 ```{r}
 x <- reshape(d, varying=wvars, v.names="score", times=wvars, timevar = "subject", direction = "long")
@@ -43,7 +43,7 @@ rownames(x) <- NULL
 x
 ```
 
-Variables "id" and "female" were unchanging, but they were duplicated because two variables ("write" and "math") were combined into one ("subject") 
+Variables "id" and "female" were unchanging, but they were duplicated because two variables ("write" and "math") were combined into one ("subject").
 
 
 
@@ -60,7 +60,7 @@ Note that `w` is identical to `d`, except for the last two column names that now
 
 ```{r}
 cn <- colnames(w)
-cn <- gsub("score.", "", cn)
+cn <- gsub("score.", "", cn, fixed=TRUE)
 colnames(w) <- cn
 w
 ```
@@ -72,7 +72,7 @@ A common situation is to have multiple data.frames with data for the same cases 
 
 ```{r}
 a <- dd[, 1:3]
-# random sample of 100 records)
+# random sample of 100 records
 set.seed(1)
 b <- dd[sample(nrow(dd), 100), c(1, 7:10)]
 ```
@@ -117,9 +117,9 @@ Note that the "x" in `all.x` refers to the first argument, hence `a` in this cas
 
 ```{r}
 merge(a[1:3,], b[1:3, ], by='id')
-merge(a[1:3,], b[1:3, ], by='id', all.x=T)
-merge(a[1:3,], b[1:3, ], by='id', all.y=T)
-merge(a[1:3,], b[1:3, ], by='id', all=T)
+merge(a[1:3,], b[1:3, ], by='id', all.x=TRUE)
+merge(a[1:3,], b[1:3, ], by='id', all.y=TRUE)
+merge(a[1:3,], b[1:3, ], by='id', all=TRUE)
 ```
 
 Now that we have `ab` we can compute what we needed:
@@ -133,7 +133,7 @@ tapply(ab$read, ab$race, mean, na.rm=TRUE)
 
 ## sort
 
-It is often useful to sort data to make it easier to inspect it. R has a sort function but that is only for vectors. For matrices or data.frames you need to use the `order` function. 
+It is often useful to sort data to make it easier to inspect. *R* has a `sort` function but that is only for vectors. For matrices or data.frames you need to use the `order` function. 
 
 `sort` is straightforward:
 
@@ -151,7 +151,7 @@ i
 x[i]
 ```
 
-`order` returns a vector that allows you to sort. The first value of `i` is 7. This means that `x[7]` should be the lowest number in `x`. The next number is `x[6]` followed by `x[3]` and `x[2]` and so forth. 
+`order` returns a vector that allows you to sort. The first value of `i` is `r i[1]`. This means that `r paste0('\x60x[', i[1], ']\x60')` is the lowest number in `x`. The next number is `r paste0('\x60x[', i[2], ']\x60')`, followed by `r paste0('\x60x[', i[3], ']\x60')` and `r paste0('\x60x[', i[4], ']\x60')`, and so forth.
 
 Consider data.frame `x`:
 

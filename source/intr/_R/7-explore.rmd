@@ -20,7 +20,7 @@ d
 
 `d` is very small and we can simply look at the values in `d` to see if they look all-right. But with real data you may have 100s or 1000s of rows and many columns, making it very hard, if not impossible, to spot errors by eye-balling.
   
-The summary function is an easy way to start, at least for numeric variables.  
+The `summary` function is an easy way to start, at least for numeric variables.  
 ```{r}
 summary(d)
 ```
@@ -108,7 +108,7 @@ range(d$score1)
 mean(d$score1)
 ```
 
-Note that in some functions you may need to use `na.rm=TRUE` if there are `NA` values. Otherwise, as soon as there is a single `NA` value in a computation, the results becomes `NA`. This is very common in *R* ---  so keep that in mind if all your results are `NA`. 
+Note that in some functions you may need to use `na.rm=TRUE` if there are `NA` values. Otherwise, as soon as there is a single `NA` value in a computation, the result becomes `NA` (or you get an error, as with `quantile`). This is very common in *R* --- so keep that in mind if all your results are `NA`. 
 
 ```{r}
 try(quantile(d$score2))

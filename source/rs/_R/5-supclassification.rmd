@@ -6,11 +6,11 @@ editor_options:
 # Supervised Classification
 
 
-Here we explore supervised classification for a simple land use land cover (LULC) mapping task. Various supervised classification algorithms exist, and the choice of algorithm can affect the results. Here we explore two related algorithms (CART and RandomForest).
+Here we explore supervised classification for a simple land use land cover (LULC) mapping task. Various supervised classification algorithms exist, and the choice of algorithm can affect the results. Here we explore two related algorithms (CART and Random Forest).
 
 In supervised classification, we have prior knowledge about some of the land-cover types through, for example, fieldwork, reference spatial data or interpretation of high resolution imagery (such as available on Google maps). Specific sites in the study area that represent homogeneous examples of these known land-cover types are identified. These areas are commonly referred to as training sites because the spectral properties of these sites are used to train the classification algorithm. 
 
-The following examples uses a Classification and Regression Trees (CART) classifier (Breiman et al. 1984) ([further reading](https://doi.org/10.1016/S0034-4257(97)00049-7) to predict land use land cover classes in the study area.
+The following example uses a Classification and Regression Trees (CART) classifier (Breiman et al. 1984) ([further reading](https://doi.org/10.1016/S0034-4257%2897%2900049-7)) to predict land use land cover classes in the study area.
 
 We will take the following steps:  
   
@@ -36,7 +36,7 @@ names(landsat) <- c('blue', 'green', 'red', 'NIR', 'SWIR1', 'SWIR2')
   
 ## Reference data
 
-Training and/or validation data can come from a variety of sources. In this example, we use some training polygons we have already collected from other sources. We have already used this for making the spectral plots.There are 5 distinct classes -- built,cropland,fallow,open and, water and we hope to find the pixels under this categroies based on our knowledge of training sites.
+Training and/or validation data can come from a variety of sources. In this example, we use some training polygons we have already collected from other sources. We have already used this for making the spectral plots. There are 5 distinct classes --- built, cropland, fallow, open, and water --- and we hope to find the pixels that belong to these categories based on our knowledge of training sites.
 
 ``` {r samples, fig.height=4.23}
 # load polygons with land use land cover information
@@ -47,7 +47,7 @@ plot(samp)
 text(samp, samp$class)
 ```
 
-Next we generate random points within each polygons.
+Next we generate random points within the polygons.
 
 ```{r sample-points, fig.height=4.23}
 set.seed(1)
@@ -56,9 +56,9 @@ ptsamp <- spatSample(samp, 200, method="random")
 plot(ptsamp, "class")
 ```
 
-Alternatively, we can generate the training and validation sample sites using a reference land use land cover data. For example, the [National Land Cover Database 2011 (NLCD 2011)](https://www.mrlc.gov/nlcd2011.php) is a land cover product for the United States. NLCD is a 30-m Landsat-based land cover database spanning 4 epochs (1992, 2001, 2006 and 2011). NLCD 2011 is based primarily on a decision-tree classification of circa 2011 Landsat data.
+Alternatively, we can generate the training and validation sample sites using reference land use land cover data. For example, the [National Land Cover Database 2011 (NLCD 2011)](https://www.mrlc.gov/nlcd2011.php) is a land cover product for the United States. NLCD is a 30-m Landsat-based land cover database spanning 4 epochs (1992, 2001, 2006 and 2011). NLCD 2011 is based primarily on a decision-tree classification of circa 2011 Landsat data.
 
-Detailes of the class mapped in NCLD 2011 can be found here (here)[https://www.mrlc.gov/nlcd11_leg.php]. It has two pairs of class values and names that correspond to the levels of land use and land cover classification system. These levels usually represent the level of complexity, level I being the simplest with broad land use land cover categories. Read [this report by Anderson et al](https://pubs.usgs.gov/pp/0964/report.pdf) to learn more about this land use and land cover classification system. 
+Details of the classes mapped in NLCD 2011 can be found [here](https://www.mrlc.gov/node/181). It has two pairs of class values and names that correspond to the levels of land use and land cover classification system. These levels usually represent the level of complexity, level I being the simplest with broad land use land cover categories. Read [this report by Anderson et al](https://pubs.usgs.gov/pp/0964/report.pdf) to learn more about this land use and land cover classification system. 
 
 ```{r nlcd, fig.height=4.23}
 nlcd <- rast('data/rs/nlcd-L1.tif')
@@ -70,7 +70,7 @@ nlcdclass <- c("Water", "Developed", "Barren", "Forest", "Shrubland", "Herbaceou
 classdf <- data.frame(value = c(1,2,3,4,5,7,8,9), names = nlcdclass) 
 levels(nlcd2011) <- classdf
 
-# colors (as hexidecimal codes)
+# colors (as hexadecimal codes)
 classcolor <- c("#5475A8", "#B50000", "#D2CDC0", "#38814E", "#AF963C", "#D1D182", "#FBF65D", "#C8E6F8") 
 
 # plot the locations on top of the original nlcd raster
@@ -80,7 +80,7 @@ points(ptlonlat)
 ```
 
 
-Generate sample sites from the NLCD SpatRaster
+Generate sample sites from the NLCD SpatRaster.
 
 ```{r}
 # Sampling
@@ -107,11 +107,11 @@ head(df)
 sampdata <- data.frame(class = ptsamp$class, df)
 ```
 
-We often find classnames are provided as string labels (e.g. water, crop, vegetation) that need to be 'relabelled' to integer or factors if only string labels are supplied before using them as response variable in the classification. There are several approaches that could be used to convert these classes to integer codes. We can make a function that will reclassify the character strings representing land cover classes into integers based on the existing factor levels.
+Class names are often provided as character values (e.g. water, crop, vegetation). To use them as response variable in a classification, they need to be converted to a factor (or to integer codes). We do that below with `as.factor`.
 
 ## Train the classifier 
 
-Now we will train the classification algorithm using `sampdata` dataset. 
+Now we will train the classification algorithm using the `sampdata` dataset. 
 
 ```{r cart-train}
 library(rpart) 
@@ -121,14 +121,14 @@ cartmodel <- rpart(as.factor(class)~., data = sampdata, method = 'class', minspl
 
 ```
 
-One of the primary reasons behind choosing `cart` model is to have a closer look at the classification model. Unlike other models, `cart` provides very simple way of inspecting and plotting the model structure. 
+One of the primary reasons behind choosing a CART model is to have a closer look at the classification model. Unlike other models, CART provides a very simple way of inspecting and plotting the model structure. 
 
 ``` {r cart-plot, fig.height=6, fig.width=6}
 # print trained model
 print(cartmodel)
 
 # Plot the trained classification tree
-plot(cartmodel, uniform=TRUE, main="Classification Tree")
+plot(cartmodel, uniform=TRUE, margin=0.1, main="Classification Tree")
 text(cartmodel, cex = 1)
 ```
 
@@ -138,7 +138,7 @@ You can print/plot more about the `cartmodel` created in the previous example. E
 
 ## Classify
 
-Now that we have our trained classification model (`cartmodel`), we can use it to make predictions, that is, to classify all cells in the `landsat5` SpatRaster.
+Now that we have our trained classification model (`cartmodel`), we can use it to make predictions, that is, to classify all cells in the `landsat` SpatRaster.
 
 **Important** The layer names in the SpatRaster should exactly match those that were used to train the model. This will be the case if the same SpatRaster object was used (via extract) to obtain the values to fit the model. Otherwise you need to specify the matching names.
 
@@ -148,7 +148,7 @@ classified
 plot(classified)
 ```
 
-Observe that there are `r nlyr(classified)` layers in the `classified` object, each of the layer representing the probability of a particular LULC class. Below, we make a SpatRaster that shows, for each grid cell, the LULC class with the highest probability.  
+Observe that there are `r nlyr(classified)` layers in the `classified` object, each layer representing the probability of a particular LULC class. Below, we make a SpatRaster that shows, for each grid cell, the LULC class with the highest probability.  
 
 ```{r combine-results1}
 lulc <- which.max(classified)
@@ -167,7 +167,7 @@ mycolor <- c("darkred", "yellow", "burlywood", "cyan", "blue")
 plot(lulc, col=mycolor)
 ```
 
-If you are not satisfied with the results, you can select more samples and use additional predictor variables to see if you can improve the classification. The choice of classifier (algorithm) also plays an important role. Next we show how to test the performance the classification model.
+If you are not satisfied with the results, you can select more samples and use additional predictor variables to see if you can improve the classification. The choice of classifier (algorithm) also plays an important role. Next we show how to test the performance of the classification model.
 
 ## Model evaluation
 
@@ -184,7 +184,7 @@ j <- sample(rep(1:k, each = round(nrow(sampdata))/k))
 table(j)
 ```
 
-Now we train and test the model five times, each time computing the predictions and storing that with the actual values in a list. Later we use the list to compute the final accuarcy.
+Now we train and test the model five times, each time computing the predictions and storing that with the actual values in a list. Later we use the list to compute the final accuracy.
 
 ```{r k-fold}
 
@@ -196,7 +196,7 @@ for (k in 1:5) {
 	cart <- rpart(as.factor(class)~., data=train, method = 'class', 
 	              minsplit = 5)
 	pclass <- predict(cart, test, na.rm = TRUE)
-	# assign class to maximum probablity
+	# assign class to maximum probability
 	pc <- apply(pclass, 1, which.max)
 	# use labels instead of numbers 
 	pc <- colnames(pclass)[pc]
@@ -217,9 +217,9 @@ conmat <- table(y)
 print(conmat)
 ```
 
-__Question 1__:*Comment on the miss-classification between different classes.*
+__Question 1__: *Comment on the misclassification between different classes.*
 
-__Question 2__:*Can you think of ways to to improve the accuracy.*
+__Question 2__: *Can you think of ways to improve the accuracy?*
 
 
 Compute the overall accuracy and the "kappa" statistic. 
@@ -255,26 +255,26 @@ kappa <- (OA - expAccuracy) / (1 - expAccuracy)
 kappa
 ```
 
-Producer and user accuracy
+Producer and user accuracy. The producer accuracy is the fraction of the observed (true) cases of a class that was predicted correctly. The user accuracy is the fraction of the cases predicted to be of a class that really are of that class.
 
 ```{r User/Producer accuracy}
 # Producer accuracy
-PA <- diag / colsums
+PA <- diag / rowsums
 
 # User accuracy
-UA <- diag / rowsums
+UA <- diag / colsums
 
 outAcc <- data.frame(producerAccuracy = PA, userAccuracy = UA)
 outAcc
 ```
 
-__Question 3__:*Perform the classification using Random Forest classifiers from the `randomForest` package*
+__Question 3__: *Perform the classification using the Random Forest classifier from the* `randomForest` *package.*
 
 
-__Question 4__:*Plot the results of rpart and Random Forest classifier side-by-side.*
+__Question 4__: *Plot the results of rpart and Random Forest classifier side-by-side.*
 
 
-__Question 5 (optional)__:*Repeat the steps for other years using Random Forest*. For example you can use the cloud-free composite image `data/centralvalley-2001LE7.tif`. This data is collected by the [Landsat 7](https://landsat.gsfc.nasa.gov/landsat-7/) platform. You can use the [National Land Cover Database 2001 (NLCD 2001)](https://www.mrlc.gov/nlcd2011.php) subset of the California Central Valley for generating training sites. 
+__Question 5 (optional)__: *Repeat the steps for other years using Random Forest*. For example you can use the cloud-free composite image `data/rs/centralvalley-2001LE7.tif`. This data is collected by the [Landsat 7](https://landsat.gsfc.nasa.gov/landsat-7/) platform. You can use the [National Land Cover Database 2001 (NLCD 2001)](https://www.mrlc.gov/nlcd2011.php) subset of the California Central Valley for generating training sites. 
 
-__Question 6 (optional)__:*We have trained the classifiers using unequal samples for each class. Investigate the effect of sample size on classification. Repeat the steps with different subsets, e.g. a sample size of 100, 50, 25 per class, and compare the results. Use the same holdout samples for model evaluation.*  
+__Question 6 (optional)__: *We have trained the classifiers using unequal samples for each class. Investigate the effect of sample size on classification. Repeat the steps with different subsets, e.g. a sample size of 100, 50, 25 per class, and compare the results. Use the same holdout samples for model evaluation.*  
 

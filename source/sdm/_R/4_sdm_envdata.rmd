@@ -2,13 +2,13 @@
 
 ## Raster data
 
-In species distribution modeling, predictor variables are typically organized as raster (grid) type files. The predictors should be layers in a `SpatRaster` representing variables of interest such as climate, soil, terrain, vegetation, or land use. These data are typically stored in files in some kind of geospatial format. Almost all relevant formats can be used (including geoTiff, netCDF, and Arc-ASCII). Avoid ASCII files if you can, as they tend to considerably slow down processing speed. For any particular study the layers should all have the same spatial extent, resolution, origin, and projection. If necessary, use functions like `crop`, `extend`, `aggregate`, `resample`, and `project` from the `terra` package. See the [Introduction to spatial data manipulation](../../spatial/8-rastermanip.html) for more information about function you can use to prepare your predictor variable data. See the help files of the terra package for more info on how to do this. 
+In species distribution modeling, predictor variables are typically organized as raster (grid) type files. The predictors should be layers in a `SpatRaster` representing variables of interest such as climate, soil, terrain, vegetation, or land use. These data are typically stored in files in some kind of geospatial format. Almost all relevant formats can be used (including GeoTIFF, NetCDF, and Arc-ASCII). Avoid ASCII files if you can, as they tend to considerably slow down processing speed. For any particular study the layers should all have the same spatial extent, resolution, origin, and projection. If necessary, use functions like `crop`, `extend`, `aggregate`, `resample`, and `project` from the `terra` package. See the [Introduction to spatial data manipulation](../spatial/8-rastermanip.html) for more information about functions you can use to prepare your predictor variable data. See the help files of the terra package for more info on how to do this. 
 
-The set of predictor variables (rasters) can be used to make a `SpatRaster`, which has many layers (see the [Spatial Data tutorial](../../spatial/4-rasterdata.html) for more info. 
+The set of predictor variables (rasters) can be used to make a `SpatRaster`, which has many layers (see the [Spatial Data tutorial](../spatial/4-rasterdata.html) for more info).
 
-Here we make a list of files that are installed with the predicts package and then create a SpatRaster from these, show the names of each layer, and finally plot them all.
+Here we use a file that is installed with the `predicts` package. We create a SpatRaster from it, show the names of each layer, and finally plot them all.
 
-First get the folder with our files. Here we use a file that ships with R. 
+First get the filename.
 
 ```{r, sdm22a}
 library(predicts)
@@ -21,6 +21,7 @@ plot(predictors)
 
 
 We can also make a plot of a single layer in a SpatRaster, and plot some additional data on top of it. First get the world boundaries and the *Bradypus* data:
+
 ```{r, sdm23a}
 library(geodata)
 wrld <- world(path=".")
@@ -31,6 +32,7 @@ bradypus  <- bradypus[,-1]
 ```
 
 And now plot:
+
 ```{r, sdm23b}
 # first layer of the SpatRaster
 plot(predictors, 1)
@@ -38,15 +40,15 @@ lines(wrld)
 points(bradypus, col='blue')
 ```
 
-The example above uses data representing 'bioclimatic variables' from the [WorldClim database](http://www.worldclim.org) (Hijmans *et al.*, 2004). You can download more recent versions of WorldClim with the `geodata` package.
+The example above uses data representing 'bioclimatic variables' from the [WorldClim database](https://www.worldclim.org) (Hijmans *et al.*, 2005). You can download more recent versions of WorldClim with the `geodata` package.
 
-Predictor variable selection can be important, particularly if the objective of a study is explanation. See, e.g., Austin and Smith (1987), Austin (2002), Mellert *et al.*, (2011). The early applications of species modeling tended to focus on explanation (Elith and Leathwick 2009). Nowadays, the objective of SDM tends to be prediction.  For prediction within the same geographic area, variable selection might arguably be relatively less important, but for many prediction tasks (e.g. to new times or places, see below) variable selection is critically important. In all cases it is important to use variables that are relevant to the ecology of the species (rather than with the first dataset that can be found on the web!).  In some cases it can be useful to develop new, more ecologically relevant, predictor variables from existing data. For example, one could use land cover data and the `focal` function in the `raster ` package to create a new variable that indicates how much forest area is available within x km of a grid cell, for a species that might have a home range of x. 
+Predictor variable selection can be important, particularly if the objective of a study is explanation. See, e.g., Austin and Smith (1989), Austin (2002), Mellert *et al.* (2011). The early applications of species modeling tended to focus on explanation (Elith and Leathwick 2009). Nowadays, the objective of SDM tends to be prediction.  For prediction within the same geographic area, variable selection might arguably be relatively less important, but for many prediction tasks (e.g. to new times or places, see below) variable selection is critically important. In all cases it is important to use variables that are relevant to the ecology of the species (rather than the first dataset that can be found on the web!).  In some cases it can be useful to develop new, more ecologically relevant, predictor variables from existing data. For example, one could use land cover data and the `focal` function in the `terra` package to create a new variable that indicates how much forest area is available within x km of a grid cell, for a species that might have a home range of x. 
 
 
 
 ## Extracting values from rasters
 
-We now have a set of predictor variables (rasters) and occurrence points. The next step is to extract the values of the predictors at the locations of the points. (This step can be skipped for the modeling methods that are implemented in the dismo package). This is a very straightforward thing to do using the 'extract' function from the raster package. In the example below we use that function first for the `Bradypus` occurrence points, then for 500 random background points. We combine these into a single `data.frame` in which the first column (variable 'pb') indicates whether this is a presence or a background point.
+We now have a set of predictor variables (rasters) and occurrence points. The next step is to extract the values of the predictors at the locations of the points. (This step can be skipped for the modeling methods that are implemented in the `predicts` package.) This is a very straightforward thing to do using the `extract` function from the `terra` package. In the example below we use that function first for the *Bradypus* occurrence points, then for 500 random background points. We combine these into a single `data.frame` in which the first column (variable 'pb') indicates whether this is a presence or a background point.
 
 ```{r, sdm24a}
 presvals <- extract(predictors, bradypus)
@@ -65,17 +67,17 @@ tail(sdmdata)
 summary(sdmdata)
 ```
 
-There are alternative approaches possible here. For example, one could extract multiple points in a radius as a potential means for dealing with mismatch between location accuracy and grid cell size. If one would make 10 datasets that represent 10 equally valid "samples" of the environment in that radius, that could be then used to fit 10 models and explore the effect of uncertainty in location. 
+There are alternative approaches possible here. For example, one could extract multiple points in a radius as a potential means for dealing with mismatch between location accuracy and grid cell size. If one would make 10 datasets that represent 10 equally valid "samples" of the environment in that radius, that could then be used to fit 10 models and explore the effect of uncertainty in location. 
 
-To visually investigate colinearity in the environmental data (at the presence and background points) you can use a pairs plot. See Dormann *et al.* (2013) for a discussion of methods to remove colinearity. 
+To visually investigate collinearity in the environmental data (at the presence and background points) you can use a pairs plot. See Dormann *et al.* (2013) for a discussion of methods to remove collinearity. 
 
 ```{r, sdm24b}
 pairs(sdmdata[,2:5], cex=0.1)
 ```
 
-A pairs plot of the values of the climate data at the *Bradypus* occurrence sites.
+A pairs plot of the values of the climate data at the *Bradypus* occurrence sites and the background points.
 
-To use the `sdmdata` and `presvals` in the next chapter, we save it to disk.
+To use the `sdmdata` and `presvals` in the next chapter, we save them to disk.
 
 ```{r, sdm24b2}
 saveRDS(sdmdata, "sdm.Rds")

@@ -1,19 +1,17 @@
 # Apply
 
-The "apply family" of functions (`apply`, `tapply`, `lapply` and others) and related functions such as `aggregate` are central to using *R*. They provide an concise, elegant and efficient approach to apply (sometimes referred to as "to map") a function to a set of cases, be they rows or columns in a matrix or data.frame, or elements in a list. 
+The "apply family" of functions (`apply`, `tapply`, `lapply` and others) and related functions such as `aggregate` are central to using *R*. They provide a concise, elegant and efficient approach to apply (sometimes referred to as "to map") a function to a set of cases, be they rows or columns in a matrix or data.frame, or elements in a list. 
 
 ## apply
 
-Consider matrix `m`
+Consider matrix `m`.
 
 ```{r}
 m <- matrix(1:15, nrow=5, ncol=3)
 m
 ```
 
-## apply
-
-Computation with matrices is 'vectorized'. For example you can do `m * 5` to multiply all values of m with 5 or do `m^2` or `m * m` to square the values of `m`. But often we need to compute values for the margins of a matrix, that is, a single value for each row or column. The `apply` function can be used for that:
+Computation with matrices is 'vectorized'. For example you can do `m * 5` to multiply all values of `m` with 5, or do `m^2` or `m * m` to square the values of `m`. But often we need to compute values for the margins of a matrix, that is, a single value for each row or column. The `apply` function can be used for that:
 
 ```{r}
 # sum values in each row
@@ -23,11 +21,11 @@ apply(m, 1, sum)
 apply(m, 2, mean)
 ```
 
-`apply` needs at least three arguments: a `matrix` or `data.frame`, a value that is either 1 or 2 indicating whether the computation is for rows or for columns, and a function that computes a new value (or values) for each row or column. You can read more about this in the help file of the function (type `?apply` ). In most cases you will also add the argument `na.rm=TRUE` to remove missing values as any computation that includes an `NA` will return `NA`. In this case we used existing basic functions `mean` and `sum` but we could also supply a function that we wrote ourselves. 
+`apply` needs at least three arguments: a `matrix` or `data.frame`, a value that is either 1 or 2 indicating whether the computation is for rows or for columns, and a function that computes a new value (or values) for each row or column. You can read more about this in the help file of the function (type `?apply`). In most cases you will also add the argument `na.rm=TRUE` to remove missing values as any computation that includes an `NA` will return `NA`. In this case we used existing basic functions `mean` and `sum` but we could also supply a function that we wrote ourselves. 
 
-Note that `apply`(and related functions such as `tapply` and `sapply` are ways to avoid writing a loop. In the `apply` examples above you could have written a loop to do the computations row by row (or column by column) but using `apply` is more compact and efficient.
+Note that `apply` (and related functions such as `tapply` and `sapply`) are ways to avoid writing a loop. In the `apply` examples above you could have written a loop to do the computations row by row (or column by column) but using `apply` is more compact and efficient.
 
-The rowSums and colSums functions are (fast) shorthand functions for apply( , , sum)
+The `rowSums` and `colSums` functions are (fast) shorthand functions for `apply(m, 1, sum)` and `apply(m, 2, sum)`.
 
 ```{r}
 rowSums(m)
@@ -63,7 +61,7 @@ tapply(d$v2, d$name, mean, na.rm=TRUE)
 aggregate(d[, c("v1", "v2", "v3")], d$name, mean, na.rm=TRUE)
 ```
 
-You can fix that in two ways
+You can fix that in two ways.
 
 ```{r}
 aggregate(d[, c("v1", "v2", "v3")], d[, "name", drop=FALSE], mean, na.rm=TRUE)
@@ -76,7 +74,7 @@ As explained before, this is why the first one works: when you extract a single 
 
 ## sapply and lapply
 
-To iterate over a list, we can use `lapply` or `sapply` . The difference is that `lapply` always returns a list while `sapply` tries to simplify the result to a vector or matrix.
+To iterate over a list, we can use `lapply` or `sapply`. The difference is that `lapply` always returns a list while `sapply` tries to simplify the result to a vector or matrix.
 
 ```{r}
 names <- list("Antoinette", "Mary", "Duncan", "Obalaya", "Jojo")
@@ -103,6 +101,6 @@ shortname <- function(name) {
 sapply(names, shortname)
 ```
 
-More examples: https://nsaunders.wordpress.com/2010/08/20/a-brief-introduction-to-apply-in-r/
+For more examples, see this [brief introduction to "apply" in R](https://nsaunders.wordpress.com/2010/08/20/a-brief-introduction-to-apply-in-r/).
 
 

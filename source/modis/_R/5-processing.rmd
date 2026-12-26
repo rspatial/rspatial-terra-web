@@ -1,10 +1,10 @@
 # Processing
 
-Here we crop an image to get an exact area of interest, and then we compute the Normalized Difference Vegetation Index (NDVI).
+Here we crop an image to the extent of our area of interest, and then we compute the Normalized Difference Vegetation Index (NDVI).
 
-Get the polygon boundary
+Get the polygon boundary.
 
-```{r boundary, messages=FALSE}
+```{r boundary, message=FALSE}
 library(terra)
 library(geodata)
 ken <- gadm(country="KEN", level=1, path=".")
@@ -12,7 +12,7 @@ pol <- ken[ken$NAME_1 == "Marsabit", ]
 ```
 
 
-Change vector boundary coordinate reference system, so that it matches that of the MODIS data. 
+Change the coordinate reference system of the vector boundary, so that it matches that of the MODIS data. 
 
 ```{r prj}
 datadir <- file.path(dirname(tempdir()), "_modis")
@@ -26,7 +26,7 @@ prj
 poly <- project(pol, prj)
 ```
 
-**Question**: Why do not we change the coordinate system of the MODIS data?
+**Question**: Why do we not change the coordinate system of the MODIS data?
 
 
 Crop the image using the transformed vector boundaries.
@@ -35,24 +35,24 @@ Crop the image using the transformed vector boundaries.
 rcrop <- crop(rmask, poly)
 ```
 
-Plot cropped MODIS and add the boundary. We use plotRGB to make a *false color composite* (near-infrared, red, green)
+Plot cropped MODIS and add the boundary. We use `plotRGB` to make a *false color composite* (near-infrared, red, green).
 
 ```{r cropmap}
-plotRGB(rcrop, r = 2, g = 1, b = 4,  main = "False color composite", stretch = "lin" )
+plotRGB(rcrop, r = 2, g = 1, b = 4,  main = "False color composite", stretch = "lin", mar=c(0,0,2,0))
 lines(poly, col="blue")
 ```
 
 
 ## NDVI
 
-We have so far masked out bad quality pixels and clipped the image to area of interest extents. Let us now use the processed image to compute an index measure. The Normalized Difference Vegetation Index (NDVI) is a common measure of greenness. It is computed as follows
+We have so far masked out bad quality pixels and cropped the image to the extent of the area of interest. Let us now use the processed image to compute an index measure. The Normalized Difference Vegetation Index (NDVI) is a common measure of greenness. It is computed as follows:
 
 $$
-NDVI = \frac{(NIR - Red)}{(NIR + RED)}.
+NDVI = \frac{(NIR - Red)}{(NIR + Red)}.
 $$
 
 
-We expect the reflectance to be between 0 (very dark areas) and 1 (very bright areas). Due to various reasons, there may values slightly outside this rnage. First clamp values of the image between 0 and 1. 
+We expect the reflectance to be between 0 (very dark areas) and 1 (very bright areas). For various reasons, there may be values slightly outside this range. We first clamp the values of the image between 0 and 1.
 
 ```{r clamp}
 r <- clamp(rcrop, 0, 1) 
@@ -63,7 +63,7 @@ ndvi <- (r[[2]] - r[[1]]) /(r[[2]] + r[[1]])
 plot(ndvi, main="NDVI")
 ```
 
-*Exercise* Write a function to compute `NDVI` type two-band spectral indices and compute `NDVI` using the function.
+*Exercise:* Write a function to compute `NDVI` type two-band spectral indices and compute `NDVI` using the function.
 
 
 

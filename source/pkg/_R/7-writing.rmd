@@ -2,6 +2,7 @@
 
 ## File format
 
-"terra" can read and write most file formats, via the `GDAL` library. 
-For netCDF files, use `writeCDF`
+"terra" can read and write most file formats, via the `GDAL` library. Use `writeRaster` to write a `SpatRaster` to a file, and `writeVector` to write a `SpatVector` to a file.
+
+To write netCDF files, use `writeCDF`.
 

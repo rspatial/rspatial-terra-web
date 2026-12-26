@@ -9,11 +9,11 @@ A `SpatRaster` represents multi-layer (variable) raster data. A `SpatRaster` obj
 
 ## SpatVector
 
-A `SpatVector` represents "vector" data, that is, points, lines or polygon geometries and their tabular attributes.
+A `SpatVector` represents "vector" data, that is, points, lines, or polygon geometries, and their tabular attributes.
 
 ## SpatExtent
 
-Class for spatial extent
+A `SpatExtent` represents a spatial extent (a rectangular bounding box).
 
 
 

@@ -12,7 +12,7 @@ Let's create a variable `a` that is a vector of one number.
 a <- 7
 ```
 
-To do this yourself, type the code in an R console. Or, if you use R-Studio, use 'File / New File / R script' and type it in the new script. Then press "Run" or "Ctrl-Enter" (Apple-Enter on a Mac) to run the line (make sure your cursor is on the line that you want to run). 
+To do this yourself, type the code in an R console. Or, if you use RStudio, use 'File / New File / R script' and type it in the new script. Then press "Run" or "Ctrl-Enter" ("Cmd-Enter" on a Mac) to run the line (make sure your cursor is on the line that you want to run). 
 
 The "arrow" `<-` was used to **assign** the value `7` to variable `a`. You can pronounce the above as "a *becomes* 7".
 
@@ -26,7 +26,7 @@ Although you can use `=`, we use `<-` because the arrow clearly indicates the as
 
 The variable name `a` used above is entirely arbitrary. We could have used `x`, `varib`, `fruit` or any other name that would help us recognize it. There are a few restrictions: variable names cannot start with a number, and they cannot contain spaces or "special" characters, such as `*` (which is used for multiplication). 
 
-To check the value of a, we can ask *R* to `show` or `print` it.
+To check the value of `a`, we can ask *R* to `show` or `print` it.
 
 ```{r}
 show(a)
@@ -39,7 +39,7 @@ This is also what happens if you simply type the variable name.
 a
 ```
 
-In *R*, all basic values are stored as a *vector*, a one-dimensional array of *n* values of a certain type. Even a single number is a vector (of length 1). That is why *R* shows that the value of `a` is `[1] 7`. Because 7 is the first element in vector `a`. 
+In *R*, all basic values are stored as a *vector*, a one-dimensional array of *n* values of a certain type. Even a single number is a vector (of length 1). That is why *R* shows that the value of `a` is `[1] 7`: 7 is the first element in vector `a`. 
 
 We can use the `class` function to find out what type of object `a` is (what class it belongs to). 
 
@@ -57,7 +57,7 @@ a <- 7L
 class(a)
 ```
 
-There are several ways to create vectors that consists of multiple numbers. For example, you can use the `c` (combine) function and spell out the values:
+There are several ways to create vectors that consist of multiple numbers. For example, you can use the `c` (combine) function and spell out the values:
 
 ```{r}
 b <- c(1.25, 2.9, 3.0)
@@ -75,7 +75,7 @@ You can also use the `:` to create a sequence in descending order.
 6:2
 ```
 
-The `seq` function provides more flexibility. For example it allows for step sizes different than one. In this case we go from 3 to 12, taking steps of 3. Try some variations!
+The `seq` function provides more flexibility. For example it allows for step sizes different than one. In the second example below we go from 6 to 12, taking steps of 3. Try some variations!
 
 ```{r}
 seq(2,5,1)
@@ -149,7 +149,7 @@ If you want to know the number of characters of each element of the vector, you 
 nchar(countries)
 ```
 
-`nchar` returns a vector of integers with the same length as `x` (5). Each number is the number of characters of the corresponding element of `countries`. This is an example of why we say that most functions in *R* are `vectorized`. This means that you normally do not need to tell *R* to compute things for each individual element in a vector. 
+`nchar` returns a vector of integers with the same length as `countries` (5). Each number is the number of characters of the corresponding element of `countries`. This is an example of why we say that most functions in *R* are `vectorized`. This means that you normally do not need to tell *R* to compute things for each individual element in a vector. 
 
 It is handy to know that `letters` (a constant value, like `pi`) returns the alphabet (`LETTERS` returns them in uppercase), and `toupper` and `tolower` can be used to change case.
 
@@ -246,7 +246,7 @@ z
 
 `TRUE` and `FALSE` can be abbreviated to `T` and `F`, but that is bad practice. This is because it is possible to change the value of `T` and `F` to something else --- and that would be extraordinarily confusing. In contrast, `TRUE` and `FALSE` are constants that cannot be changed.
 
-Logical values are often the result of a computation. For example, here we ask if the values of `x` are larger than 3, which is `TRUE` for values 4 and 5
+Logical values are often the result of a computation. For example, here we ask if the values of `x` are larger than 3, which is `TRUE` for values 4 and 5.
 
 ```{r}
 x <- 2:5
@@ -266,7 +266,7 @@ y <- TRUE
 y + 1
 ```
 
-However, if you go the other way, only zero is equivalent to `FALSE` while any number that is not zero, is `TRUE`
+However, if you go the other way, only zero is equivalent to `FALSE` while any number that is not zero is `TRUE`.
 
 ```{r}
 as.logical(0)
@@ -301,7 +301,7 @@ f2
 as.integer(f2)
 ```
 
-The result of as.integer(f2) may have been surprising. But it should not be, as there is no direct link between a category with label `"5"` and the number `5`. In this case, `"5"` is simply the label of the first category and hence it gets converted to the integer 1. Nevertheless, we can get the numbers back as there is an established link between the character symbol `"5"` and the number `5`. So we first create characters from the factor values, and then numbers from the characters.
+The result of `as.integer(f2)` may have been surprising. But it should not be, as there is no direct link between a category with label `"5"` and the number `5`. In this case, `"5"` is simply the label of the first category and hence it gets converted to the integer 1. Nevertheless, we can get the numbers back as there is an established link between the character symbol `"5"` and the number `5`. So we first create characters from the factor values, and then numbers from the characters.
 
 ```{r}
 fc2 <- as.character(f2)
@@ -317,7 +317,7 @@ At this point it is OK if you are confused about factors and *why* you might do 
 
 ## Missing values
 
-All basic data types can have "missing values". These are represented by the symbol `NA` for "Not Available". For example, we can have vector 'm' 
+All basic data types can have "missing values". These are represented by the symbol `NA` for "Not Available". For example, we can have vector `m`.
 
 ```{r}
 m <- c(2, NA, 5, 2, NA, 2)
@@ -331,7 +331,7 @@ Properly treating missing values is very important. The first question to ask wh
 ## Time
 
 
-Representing time is a somewhat complex problem. There are different calendars, hours, days, months, and leap years to consider. As a basic introduction, here is simple way to create date values.
+Representing time is a somewhat complex problem. There are different calendars, hours, days, months, and leap years to consider. As a basic introduction, here is a simple way to create date values.
 
 ```{r}
 d1 <- as.Date("2015-4-11")
@@ -347,5 +347,5 @@ as.POSIXlt(d1)
 as.POSIXct(d1)
 ```
 
-See http://www.stat.berkeley.edu/~s133/dates.html for more info.
+See this page on [dates and times in R](https://www.stat.berkeley.edu/~s133/dates.html) for more info.
 

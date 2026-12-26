@@ -8,7 +8,7 @@ editor_options:
 
 ## Introduction
 
-This chapter deals with the problem of inference in regression models with spatial data. Such inference can be suspect because, in essence, nearby things tend to be similar, and it may therefore not be fair to assume that nearby cases as independent of each other (they may be pseudo-replicates). Therefore, these models need to be diagnosed before reporting them. Specifically, it is important to evaluate the for spatial autocorrelation in the residuals (as these are supposed to be independent, not correlated). 
+This chapter deals with the problem of inference in regression models with spatial data. Such inference can be suspect because, in essence, nearby things tend to be similar, and it may therefore not be fair to assume that nearby cases are independent of each other (they may be pseudo-replicates). Therefore, these models need to be diagnosed before reporting them. Specifically, it is important to check for spatial autocorrelation in the residuals (as these are supposed to be independent, not correlated). 
 
 If the residuals are spatially autocorrelated, this indicates that the model is misspecified. In that case you should try to improve the model by adding (and perhaps removing) important variables. If that is not possible (either because there is no data available, or because you have no clue as to what variable to look for), you can try formulating a regression model that controls for spatial autocorrelation. We show some examples of that approach here.
 
@@ -27,7 +27,7 @@ library(rspat)
 h <- spat_data('houses2000')
 ```
 
-I have selected some variables on on housing and population. You can get more data from the American Fact Finder http://factfinder2.census.gov (among other web sites). 
+I have selected some variables on housing and population. You can get more data from the [U.S. Census Bureau](https://data.census.gov/) (among other web sites). 
 
 ```{r}
 dim(h)
@@ -37,7 +37,7 @@ names(h)
 These are the variables we have:
 
 ```{r, echo=FALSE}
-dv <- data.frame(matrix(c("nhousingUn", "number of housing units", "recHouses", "number of houses for recreational use", "nMobileHom", "number of mobile homes", "nBadPlumbi", "number of houses with incomplete plumbing", "nBadKitche", "number of houses with incomplete kitchens", "Population", "total population", "Males", "number of males", "Females", "number of females", "Under5", "number of persons under five", "White", "number of persons identifying themselves as white (only)", "Black", "number of persons identifying themselves African-american (only)", "AmericanIn", "number of persons identifying themselves American Indian (only)", "Asian", "number of persons identifying themselves as American Indian (only)", "Hispanic", "number of persons identifying themselves as hispanic (only)", "PopInHouse", "number of persons living in households", "nHousehold", "number of households", "Families", "number of families", "houseValue", "value of the house", "yearBuilt", "year house was built", "nRooms", "median number of rooms per house", "nBedrooms", "median number of bedrooms per house", "medHHinc", "median household income", "MedianAge", "median age of population", "householdS", "median household size", "familySize", "median family size"), ncol=2, byrow=TRUE))
+dv <- data.frame(matrix(c("nhousingUn", "number of housing units", "recHouses", "number of houses for recreational use", "nMobileHom", "number of mobile homes", "nBadPlumbi", "number of houses with incomplete plumbing", "nBadKitche", "number of houses with incomplete kitchens", "Population", "total population", "Males", "number of males", "Females", "number of females", "Under5", "number of persons under five", "White", "number of persons identifying themselves as white (only)", "Black", "number of persons identifying themselves as African-American (only)", "AmericanIn", "number of persons identifying themselves as American Indian (only)", "Asian", "number of persons identifying themselves as Asian (only)", "Hispanic", "number of persons identifying themselves as Hispanic", "PopInHouse", "number of persons living in households", "nHousehold", "number of households", "Families", "number of families", "houseValue", "value of the house", "yearBuilt", "year house was built", "nRooms", "median number of rooms per house", "nBedrooms", "median number of bedrooms per house", "medHHinc", "median household income", "MedianAge", "median age of population", "householdS", "median household size", "familySize", "median family size"), ncol=2, byrow=TRUE))
 colnames(dv) <- c("variable", "description")
 knitr::kable(dv)
 ```
@@ -49,9 +49,12 @@ First some data massaging. These are values for Census tracts. I want to analyze
 hb <- buffer(h, 1)
 values(hb) <- values(h)
 hha <- aggregate(hb, "County")
+# remove nodes that are (nearly) the same. These can be created by aggregate,
+# and they are considered invalid by the s2 package that is used below (via sf and spdep)
+hha <- thinNodes(hha, 1, unit="m", makeValid=TRUE)
 ```
 
-Now we have the county outlines, but we also need to get the values of interest at the county level. Although it is possible to do everything in one step in the aggregate function, I prefer to do this step by step. The simplest case is where we can sum the numbers. For example for the number of houses. 
+Now we have the county outlines, but we also need to get the values of interest at the county level. Although it is possible to do everything in one step in the `aggregate` function, I prefer to do this step by step. The simplest case is where we can sum the numbers. For example for the number of houses. 
 
 ```{r}
 d1 <- as.data.frame(h)[, c("nhousingUn", "recHouses", "nMobileHom", "nBadPlumbi", 
@@ -61,7 +64,7 @@ d1 <- as.data.frame(h)[, c("nhousingUn", "recHouses", "nMobileHom", "nBadPlumbi"
  d1a <- aggregate(d1, list(County=h$County), sum, na.rm=TRUE)
 ```
 
-In other cases we need to use a weighted mean. For example for houseValue. We should weight it by the number of houses (households) in each tract. 
+In other cases we need to use a weighted mean. For example for `houseValue`. We should weight it by the number of houses (households) in each tract. 
 
 ```{r}
 d2 <- as.data.frame(h)[, c("houseValue", "yearBuilt", "nRooms", "nBedrooms", 
@@ -79,14 +82,14 @@ Combine these two groups:
 d12 <- merge(d1a, d2a, by='County')
 ```
 
-And merge the aggregated (from census tract to county level) attribute data with the aggregated polygons
+And merge the aggregated (from census tract to county level) attribute data with the aggregated polygons.
 
 ```{r}
 hh <- merge(hha[, "County"], d12, by='County')
 ```
 
 
-Let's make some maps, at the orignal Census tract level. First the house value, using a legend with 10 intervals.
+Let's make some maps, at the original Census tract level. First the house value, using a legend with 10 intervals.
 
 ```{r, spreg2}
 library(RColorBrewer)
@@ -107,7 +110,7 @@ lines(hh, col="white")
 
 ## Basic OLS model
 
-I now make some models with the county-level data. I first compute some new variables (that I might not all use).
+I now make some models with the county-level data. I first compute some new variables (not all of which I use).
 
 ```{r}
 hh$fBadP <- pmax(hh$nBadPlumbi, hh$nBadKitche) / hh$nhousingUn
@@ -126,18 +129,18 @@ y <- matrix(hh$houseValue)
 X <- cbind(1, hh$age, hh$nBedrooms)
 ```
 
-Then use matrix algebra
+Then use matrix algebra.
 ```{r}
 ols <- solve(t(X) %*% X) %*% t(X) %*% y
 rownames(ols) <- c('intercept', 'age', 'nBedroom')
 ols
 ```
 
-So, according to this simple model, "age" is highly significant. The older a house, the more expensive. You pay 1,269,475  dollars more for a house that is 100 years old than a for new house! While the p-value for the number of bedrooms is not impressive, but every bedroom adds about 200,000 dollars to the value of a house.
+So, according to this simple model, "age" is highly significant. The older a house, the more expensive. You pay 1,269,475  dollars more for a house that is 100 years old than for a new house! The p-value for the number of bedrooms is not impressive, but every bedroom adds about 200,000 dollars to the value of a house.
 
-__Question 1__: *What would be the price be of a house built in 1999 with three bedrooms?*
+__Question 1__: *What would be the price of a house built in 1999 with three bedrooms?*
 
-(the answer may surprise you),
+(the answer may surprise you).
 
 Let's see if the errors (model residuals) appear to be randomly distributed in space.
 
@@ -147,7 +150,7 @@ brks <- quantile(hh$residuals, 0:(grps-1)/(grps-1), na.rm=TRUE)
 plot(hh, "residuals", breaks=brks, col=rev(brewer.pal(grps, "RdBu")))
 ```
 
-What do think? Is this a random pattern? Let's see what Mr. Moran would say. First make a neighborhoods list. I add two links: between San Francisco and Marin County and vice versa (to consider the Golden Gate bridge).
+What do you think? Is this a random pattern? Let's see what Mr. Moran would say. First make a neighborhoods list. I add two links: between San Francisco and Marin County and vice versa (to consider the Golden Gate bridge).
 
 ```{r, spreg8, message=FALSE}
 library(spdep)
@@ -172,19 +175,19 @@ plot(hh$residuals, resnb, xlab="Residuals", ylab="Mean adjacent residuals", pch=
 abline(lm(resnb ~ hh$residuals), lwd=2, lty=2)
 ```
 
-The residualso appear to be autocorrelated. A formal test:
+The residuals also appear to be autocorrelated. A formal test:
 
 ```{r}
 lw <- nb2listw(nb)
 moran.mc(hh$residuals, lw, 999)
 ```
 
-Clearly, there is spatial autocorrelation. Our model cannot be trusted. so let's try SAR models. 
+Clearly, there is spatial autocorrelation. Our model cannot be trusted. So let's try SAR models. 
 
 
 ## Spatial lag model
 
-Here I show a how to do spatial regression with a spatial lag model (lagsarlm), using the `spatialreg` package.
+Here I show how to do spatial regression with a spatial lag model (`lagsarlm`), using the `spatialreg` package.
 
 
 ```{r spreg, message=FALSE}
@@ -208,7 +211,7 @@ plot(hh, "residuals", breaks=brks, col=rev(brewer.pal(grps, "RdBu")))
 
 ## Spatial error model
 
-And now with a "Spatial error" (or spatial moving average) models (errorsarlm). Note the use of the `lw` argument.
+And now with a "spatial error" model (`errorsarlm`). In this model it is the error term, not the response variable, that is spatially autoregressive. Note the use of the `lw` argument.
 
 ```{r spregplotx}
 m1e <- errorsarlm(f1, data=as.data.frame(hh), lw, tol.solve=1.0e-30)
@@ -222,7 +225,7 @@ plot(hh, "residuals", breaks=brks, col=rev(brewer.pal(grps, "RdBu")))
 ```
 
 
-Are the residuals spatially auto-correlated for either of these models? Let's plot them for the spatial error model.
+Are the residuals spatially autocorrelated for either of these models? Let's plot them for the spatial error model.
 
 ```{r spregplot3}
 brks <- quantile(hh$residuals, 0:(grps-1)/(grps-1), na.rm=TRUE)
@@ -231,19 +234,20 @@ plot(hh, "residuals", breaks=brks, col=rev(brewer.pal(grps, "RdBu")))
 
 
 ## Questions
+
 __Question 2__: *The last two maps still seem to show a lot of spatial autocorrelation. But according to the tests there is none. Now why might that be?*
 
 
 __Question 3__: *One of the most important, or perhaps THE most important aspect of modeling is variable selection. A misspecified model is never going to be any good, no matter how much you do to, e.g., correct for spatial autocorrelation.*
 
-a) Which variables would you choose from the list? 
+a) Which variables would you choose from the list?
 
-b) Which new variables could you propose to create from the variables in the list. 
+b) Which new variables could you propose to create from the variables in the list?
 
-c) Which other variables could you add, created from the geometries/location (perhaps other geographic data).
+c) Which other variables could you add, created from the geometries/location (perhaps other geographic data)?
 
-d) add a lot of variables and use stepAIC to select an 'optimal' OLS model
+d) Add a lot of variables and use stepAIC to select an 'optimal' OLS model
 
-e) check for spatial autocorrelation in the residuals of that model
+e) Check for spatial autocorrelation in the residuals of that model
 
 

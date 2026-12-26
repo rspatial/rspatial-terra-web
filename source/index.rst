@@ -62,7 +62,6 @@ Manuals
    |
 
 
-This is the "terra" version of this resource. You can also go to the now outdated `"raster/sp" <https://rspatial.org/raster/index.html>`_ version. 
 
 
 

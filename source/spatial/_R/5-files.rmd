@@ -13,7 +13,7 @@ Reading and writing spatial data is complicated by the fact that there are many 
 
 ## Vector files
 
-The `shapefile` is the most commonly used file format for vector data (if you are not familiar with this file format, an important thing to understand is that a [shapefile](https://en.wikipedia.org/wiki/Shapefile) is really a set of at least three (ideally four) files, with all the same name, but different extension. For shapefile `x` you *must* have, in the same directory, these three files: `x.shp`, `x.shx`, `x.dbf`, and ideally also `x.prj`. 
+The `shapefile` is the most commonly used file format for vector data. If you are not familiar with this file format, an important thing to understand is that a [shapefile](https://en.wikipedia.org/wiki/Shapefile) is really a set of at least three (ideally four) files that all have the same name, but a different extension. For shapefile `x` you *must* have, in the same directory, these three files: `x.shp`, `x.shx`, `x.dbf`, and ideally also `x.prj`. 
 
 It is easy to read and write such files. Here we use a shapefile that comes with the `terra` package. 
 
@@ -27,14 +27,14 @@ filename <- system.file("ex/lux.shp", package="terra")
 basename(filename)
 ```
 
-Now we have the filename we can use the `vect` function to read the file.
+Now that we have the filename, we can use the `vect` function to read the file.
 
 ```{r, shp2}
 s <- vect(filename)
 s
 ```
 
-The `vect` function returns `SpatVector` objects. It is important to recognise the difference between this type of *R* object (`SpatVector`), and the file ("shapefile") that was used to create it. Thus, you should never say "I have a shapefile in R", say "I have a SpatVector of polygons in R", (and in some cases you can add "created from a shapefile"). The shapefile is one of many file formats for vector data.
+The `vect` function returns `SpatVector` objects. It is important to recognise the difference between this type of *R* object (`SpatVector`), and the file ("shapefile") that was used to create it. Thus, you should never say "I have a shapefile in R". Say "I have a SpatVector of polygons in R", (and in some cases you can add "created from a shapefile"). The shapefile is one of many file formats for vector data.
 
 
 ### Writing
@@ -46,10 +46,10 @@ outfile <- "shp_test.shp"
 writeVector(s, outfile, overwrite=TRUE)
 ```
 
-To remove the file again you can use `file.remove` or `unlink` (be careful!)
+To remove the file again you can use `file.remove` or `unlink` (be careful!).
 
 ```{r}
-ff <- list.files(patt="^shptest")
+ff <- list.files(pattern="^shp_test")
 file.remove(ff)
 ```
 
@@ -65,13 +65,13 @@ f <- system.file("ex/logo.tif", package="terra")
 basename(f)
 ```
 
-Now we can do 
+Now we can do:
 ```{r, ras1}
 r <- rast(f)
 r
 ```
 
-Note that `x` is a SpatRaster of three layers ("bands"). We can subset it to get a single layer.
+Note that `r` is a SpatRaster of three layers ("bands"). We can subset it to get a single layer.
 
 ```{r, ras2}
 r2 <- r[[2]]
@@ -83,7 +83,7 @@ The same approach holds for other raster file formats, including GeoTiff, NetCDF
 
 ### Writing raster data
 
-Use `writeRaster` to write raster data. You must provide a SpatRaster and a filename. The file format will be guessed from the filename extension. If that does not work you can provide an argument like `format=GTiff`. Note the argument `overwrite=TRUE` and see `?writeRaster` for more arguments, such as `datatype=` to set the a specific datatype (e.g., integer).
+Use `writeRaster` to write raster data. You must provide a SpatRaster and a filename. The file format will be guessed from the filename extension. If that does not work you can provide an argument like `filetype="GTiff"`. Note the argument `overwrite=TRUE` and see `?writeRaster` for more arguments, such as `datatype=` to set a specific datatype (e.g., integer).
 
 ```{r, ras5}
 x <- writeRaster(r, "test_output.tif", overwrite=TRUE)

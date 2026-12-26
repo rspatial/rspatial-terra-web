@@ -4,9 +4,7 @@
 
 ## Introduction
 
-Now that we have successfully downloaded one MODIS tile, we can use `terra` package to explore and visualize it. Please note that MODIS tiles are distributed in HDF format that may include sub-datasets. The sub-dataset and processing steps might be different for various MODIS collections (e.g. daily scenes, vegetation indices).
-
-Now that we have download some MODIS data, we can explore and visualize it.
+Now that we have downloaded some MODIS data, we can use the `terra` package to explore and visualize it. Please note that MODIS tiles are distributed in HDF format that may include sub-datasets. The sub-dataset and processing steps might be different for various MODIS collections (e.g. daily scenes, vegetation indices).
 
 First create a SpatRaster object from the file created on the previous page.
 
@@ -19,19 +17,19 @@ r <- rast(mf[1])
 r
 ```
 
-*Exercise:* Find out at least 5 properties (path, row, date of collection etc) of the MODIS data from the  information embedded in the filename.
+*Exercise:* Find out at least 5 properties (tile, date of collection, etc.) of the MODIS data from the information embedded in the filename.
 
 
 ## Image properties
 
 The code below illustrates how you can load HDF files and access image properties of a SpatRaster object. 
 
-The coordinate reference system (CRS)
+The coordinate reference system (CRS).
 ```{r imgp1}
 crs(r)
 ```
 
-And the number of cells, rows, columns
+And the number of cells, rows, and columns.
 ```{r imgp2}
 dim(r)
 nrow(r)
@@ -41,12 +39,12 @@ nlyr(r)
 ncell(r)
 ```
 
-The spatial resolution is about 500 m
+The spatial resolution is about 500 m.
 ```{r imgp3}
 res(r)
 ```
 
-The layernames tell us what "bands" we have
+The layer names tell us what "bands" we have.
 
 ```{r imgp5}
 names(r)
@@ -66,6 +64,6 @@ plotRGB(r, r = 1, g = 4, b = 3)
 plotRGB(r, r = 1, g = 4, b = 3, stretch="lin")
 ```
 
-*Exercise:* Create False Color Composite plot using the same data. Hint: try `plotRGB` and specify the bands you need.    
+*Exercise:* Create a False Color Composite plot using the same data. Hint: try `plotRGB` and specify the bands you need.    
 
 *Exercise:* Save the plots to graphics files. Hint: have a look at `?png`.

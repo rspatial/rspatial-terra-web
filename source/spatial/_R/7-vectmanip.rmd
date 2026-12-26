@@ -25,14 +25,14 @@ d <- as.data.frame(p)
 head(d)
 ```
 
-You can also extract the geometry as a a matrix (this is rarely needed).
+You can also extract the geometry as a matrix (this is rarely needed).
 
 ```{r}
 g <- geom(p)
 head(g)
 ```
 
-Or as "well-known-text" 
+Or as "well-known-text":
 
 ```{r}
 g <- geom(p, wkt=TRUE)
@@ -62,7 +62,7 @@ p$lets <- sample(letters, nrow(p))
 p
 ```
 
-Note that to get the number of geometries of SpatVector `p`, you can use `nrow(p)`, or `size(p)`. You can also do `perim(p)` to get the "length" of the spatial objects (zero for points, the length of the lines, or the perimeter of the polygons).
+Note that to get the number of geometries of SpatVector `p`, you can use `nrow(p)`, or `length(p)`. You can also do `perim(p)` to get the "length" of the spatial objects (zero for points, the length of the lines, or the perimeter of the polygons).
 
 
 ```{r}
@@ -95,7 +95,7 @@ pm
 head(pm)
 ```
 
-Note the new variable `Value` added to `pm`
+Note the new variable `Value` added to `pm`.
 
 
 ### Records
@@ -113,8 +113,7 @@ It is also possible to interactively select and query records by clicking on a p
 
 ## Append and aggregate
 
-
-## Append
+### Append
 
 More example data. Object `z` consists of four polygons; `z2` is one of these four polygons.
 
@@ -133,7 +132,7 @@ plot(z2, add=TRUE, border='red', lwd=2, col='red')
 ```
 
 
-To append SpatVector objects of the same (vector) type you can use `rbind`
+To append SpatVector objects of the same (vector) type you can use `rbind`.
 
 ```{r}
 b <- rbind(p, z)
@@ -144,7 +143,7 @@ tail(b)
 Note how `rbind` allows you to append SpatVector objects with different attribute names, unlike the standard `rbind` for `data.frame`s. 
 
 
-## Aggregate
+### Aggregate
 
 It is common to aggregate ("dissolve") polygons that have the same value for an attribute of interest. In this case, if we do not care about the second level subdivisions of Luxembourg, we could aggregate by the first level subdivisions.
 
@@ -177,7 +176,7 @@ There are many different ways to "overlay" vector data. Here are some examples:
 
 ### Erase
 
-Erase a part of a SpatVector
+Erase a part of a SpatVector.
 ```{r raser}
 e <- erase(p, z2)
 plot(e)
@@ -185,14 +184,14 @@ plot(e)
 
 ### Intersect
 
-Intersect SpatVectors
+Intersect SpatVectors.
 
 ```{r, int}
 i <- intersect(p, z2)
 plot(i)
 ```
 
-You can also `intersect` or `crop` with a SpatExtent (rectangle). The difference between `intersect` and `crop` is that with `crop` the geometry of the second argument is not added to the output.
+You can also `intersect` or `crop` with a SpatExtent (rectangle). The difference between `intersect` and `crop` is that with `crop` the attributes of the second argument are not added to the output.
 
 ```{r, intext}
 e <- ext(6, 6.4, 49.7, 50)
@@ -222,7 +221,7 @@ plot(u, col=sample(rainbow(length(u))))
 
 ### Cover
 
-`cover` is a combination of `intersect` and `union`. `intersect` returns new (intersected) geometries with the attributes of both input datasets. `union` appends the geometries and attributes of the input. `cover` returns the intersection and appends the other geometries and attributes of both datasets.
+With `cover`, the parts of the first SpatVector that overlap with the second SpatVector are replaced by the geometries (and attributes) of the second SpatVector. The other parts of the first SpatVector do not change. If you use argument `identity=TRUE`, the overlapping areas are intersected instead of replaced.
 
 ```{r, cov}
 cov <- cover(p, z[c(1,4),])
@@ -234,7 +233,7 @@ plot(cov)
 ### Difference
 
 
-The symmetrical difference of two SpatVectors
+The symmetrical difference of two SpatVectors (the areas that are covered by only one of the two).
 
 ```{r, dif}
 dif <- symdif(z,p)
@@ -255,10 +254,10 @@ text(spts, 1:nrow(pts), col='red', font=2, cex=1.5)
 lines(p, col='blue', lwd=2)
 ```
 
-`extract` is used for queries between SpatVector and SpatRaster objects, and also for queries between SpatVectors.
+`extract` is used for queries between SpatVector and SpatRaster objects, and also for queries between SpatVectors. The SpatVector with the polygons should be the first argument.
 
 ```{r}
-extract(spts, p)
-extract(spts, z)
+extract(p, spts)
+extract(z, spts)
 ```
 

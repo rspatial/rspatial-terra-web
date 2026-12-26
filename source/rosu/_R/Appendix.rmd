@@ -7,7 +7,7 @@ opts_chunk$set(fig.width = 5, fig.height = 5, fig.cap = '', collapse = TRUE)
 
 This page accompanies the Appendix of [O'Sullivan and Unwin (2010)](https://www.wiley.com/en-us/Geographic+Information+Analysis%2C+2nd+Edition-p-9780470288573). 
 
-Add two matrices
+Add two matrices.
 
 ```{r app1}
 A <- matrix(1:4, nrow=2, byrow=TRUE)
@@ -52,7 +52,7 @@ AA
 round(AA, 10)
 ```
 
-inv(AB) == inv(A) * inv(B)
+inv(AB) == inv(B) * inv(A) (note the change in the order).
 ```{r app6}
 A <- matrix(1:4, nrow=2, byrow=TRUE)
 B <- matrix(4:1, nrow=2, byrow=TRUE)
@@ -62,7 +62,7 @@ solve(AB)
 solve(B) %*% solve(A)
 ```
 
-Simulataneous equations
+Simultaneous equations
 ```{r app7}
 A <- matrix(c(3,2,4,-4), nrow=2)
 b <- matrix(c(11, -6))
@@ -90,7 +90,7 @@ angle
 ```
 See this [page for more](https://en.wikipedia.org/wiki/Rotation_matrix) on rotation matrices.
 
-Eigenvector and values
+Eigenvectors and eigenvalues
 ```{r app10}
 M <- matrix(c(3,2,4,-4), nrow=2)
 eigen(M)
