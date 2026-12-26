@@ -12,7 +12,7 @@ This chapter discusses the available approaches and their trade-offs for paralle
 ## The constraint: terra objects hold a C++ pointer
 
 
-`SpatRaster`, `SpatVector`, `SpatRasterDataset`, `SpatRasterCollection`, `SpatExtent` and `SpatGraticule` are *thin* R objects: each holds an external pointer to an underlying C++ object that lives in the memory of the R session that created it. This helps with writing fast code, but as a consequence, these objects **cannot be serialized** or sent to a worker process with functions like `parallel::clusterExport` / `parLapply` / `mclapply` / `future` directly. After serialization the pointer would be a dangling address in the worker's memory.
+`SpatRaster`, `SpatVector`, `SpatRasterDataset`, `SpatRasterCollection`, `SpatExtent` and `SpatGraticule` are *thin* R objects: each holds an external pointer to an underlying C++ object that lives in the memory of the R session that created it. This helps writing fast code, but as a consequence, these objects **cannot be serialized** or sent to a worker process with functions like `parallel::clusterExport` / `parLapply` / `mclapply` / `future` directly. After serialization the pointer would be a dangling address in the worker's memory.
 
 If you try, the worker either errors out, returns `NULL`, or crashes:
 
@@ -56,7 +56,7 @@ global(r, "sum", na.rm=TRUE)
 
 ```
 
-With `proxy=FALSE` (the default) the cell values are read into memory and shipped to the workers, if they fit. If the values are in a file, it is generally better to use `proxy=TRUE`, such that only the filename is stored, as reading all values into memory may not work with large rasters. This assumes that the workers can read from the same shared file system as the parent process.
+In most cases it is important to use `wrap` argument `proxy=TRUE` to avoid that `wrap()` reads all values into memory, as that may not work with large rasters. This assumes that the workers can read from the same shared file system as the parent process.
 
 
 ## Strategy 2 — pass filenames, open them on the worker
@@ -237,7 +237,7 @@ With these functions, terra creates the cluster, ships the function (and any ext
 
 ### Built-in functions
 
-Note that with built-in functions that can be supplied as a character value (such as `"sum"`, `"mean"`, `"min"`, `"max"`, `"modal"`, and `"first"`) the `cores` argument is ignored because terra uses optimized C++ implementations and parallelism is controlled via TBB (if the `parallel` option is `TRUE`, see `?terraOptions`).
+Note that with built-in functions that can be supplied as a character value such as (`"sum"`, `"mean"`, `"min"`, `"max"`, `"modal"`, `"first"`) the `cores` argument is ignored because terra uses optimized C++ implementations and parallelism is controlled via TBB (as long as `terraOptions()$parallel` is `TRUE`).
 
 ### Important caveats:
 
@@ -248,7 +248,7 @@ Note that with built-in functions that can be supplied as a character value (suc
 
 ## Within-process parallelism: TBB
 
-A growing number of terra's C++ code paths are parallelized internally with [Intel TBB](https://github.com/oneapi-src/oneTBB). When TBB is
+A growing number of terra's C++ code paths are parallelized internally with [Intel Threading Building Blocks](https://github.com/uxlfoundation/oneTBB). When TBB is
 available at build time (which is the default on Windows and on most Linux distributions) you can opt into TBB-based threading by setting the `parallel` write option (this is the default in the version >= 1.9-21):
 
 ```{r, eval=FALSE}
@@ -284,11 +284,11 @@ The right choice depends on where the cores are.
 
 In rough order of preference:
 
-1. **TBB** (`wopt=list(parallel=TRUE)`) — zero setup cost, no serialization, lowest overhead. Use whenever the operation supports it.
-2. **`cores=` argument** in `app`/`lapp`/`tapp`/`predict`/etc. — for user-defined R functions on a single raster.
-3. **`tile_apply(x, fun, cores=, buffer=)`** — when one operation on one large raster can be split spatially. Particularly effective for `focal`, `aggregate`, and `predict` on rasters that do not fit in memory.
-4. **Manual `parallel::parLapply` with `wrap()` or filenames** — for custom workflows that loop over rasters, layers, models, or tiles, or when you need a non-PSOCK back-end.
-5. **Raw values via `values()` / `readValues`** — when the per-cell computation is a fast vectorized R expression and you would rather not move terra objects across process boundaries at all.
+1. TBB (`wopt=list(parallel=TRUE)`) — zero setup cost, no serialization, lowest overhead. Use whenever the operation supports it.
+2. `cores=` argument in `app`/`lapp`/`tapp`/`predict`/etc. — for user-defined R functions on a single raster.
+3. `tile_apply(x, fun, cores=, buffer=)` — when one operation on one large raster can be split spatially. Particularly effective for `focal`, `aggregate`, and `predict` on rasters that do not fit in memory.
+4. Manual `parallel::parLapply` with `wrap()` or filenames — for custom workflows that loop over rasters, layers, models, or tiles, or when you need a non-PSOCK back-end.
+5. Raw values via `values()` / `readValues` — when the per-cell computation is a fast vectorized R expression and you would rather not move terra objects across process boundaries at all.
 
 `mclapply` and `future::multicore` (forked workers) work too on macOS and Linux. They share memory copy-on-write so `wrap()` is unnecessary, but the C++ pointer must still be valid on the worker, which it is for forked processes that did not modify the object after the fork. Avoid them on Windows and in RStudio (they fall back to sequential).
 
